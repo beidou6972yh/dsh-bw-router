@@ -6,9 +6,9 @@
 
 | 项 | 值 |
 |---|---|
-| 产品 | WB驭档·模型智能换挡系统网关 v1.0.3.15（OpenAI 兼容，自托管） |
+| 产品 | WB驭档·模型智能换挡系统网关 v1.0.3.16（OpenAI 兼容，自托管） |
 | 用户画像 | 无编码基础；不会读日志也能看懂你的回报 |
-| 交付包 | `gateway-1.0.3.15.tar.gz`、`plugins-1.0.3.15.tar.gz`、`skill-mcp-1.0.3.15.tar.gz` |
+| 交付包 | `gateway-1.0.3.16.tar.gz`、`plugins-1.0.3.16.tar.gz`、`skill-mcp-1.0.3.16.tar.gz` |
 | 完成判据 | 见 §5（4 条全过才算装好） |
 
 ---
@@ -44,9 +44,9 @@ df -h "$HOME" | tail -1           # 至少留 2GB
 ```bash
 ROOT=~/wb-router
 mkdir -p "$ROOT" && cd "$ROOT"
-tar -xzf gateway-1.0.3.15.tar.gz
-tar -xzf plugins-1.0.3.15.tar.gz
-tar -xzf skill-mcp-1.0.3.15.tar.gz
+tar -xzf gateway-1.0.3.16.tar.gz
+tar -xzf plugins-1.0.3.16.tar.gz
+tar -xzf skill-mcp-1.0.3.16.tar.gz
 ls    # 期望：gateway  plugins  skill-mcp
 test -f gateway/main.py && test -d gateway/config && echo PKG_OK
 ```
@@ -66,6 +66,15 @@ cd "$ROOT/gateway"
 cp -a upstreams.json upstreams.json.bak
 cp -a config/routing.json   config/routing.json.bak
 ```
+
+> **若用户是从旧版本升级（配置沿用 1.0.3.7 时代）**：先跑迁移/预检脚本对齐契约，再起服——否则直接跑测试会飘红（缺 `capability_meta`、零价未标免费、image 链混入无视觉模型、`currency_default` 不是 CNY）：
+>
+> ```bash
+> python3 scripts/migrate-config.py            # dry-run：只报告要改什么
+> python3 scripts/migrate-config.py --apply    # 确认后写回，自动 .bak 备份
+> ```
+>
+> 它只补条目/标注/清理/归一，**不猜价、不改路由算法、不动账本**；幂等，可反复跑。
 
 **（a）`upstreams.json`（网关根目录）** —— 把样例里的占位换成用户给的真实值。⚠ 注意：`config/upstreams.json` 是历史样例、**网关不读**（`main.py` 读 `BASE_DIR/upstreams.json`，即 `gateway/upstreams.json`），改错文件不报错但不生效。单个上游的结构是：
 
@@ -126,6 +135,8 @@ curl -s http://127.0.0.1:18790/v1/models | head -c 400
 1. `/health` 里 `"ok": true`；
 2. 用户配的每个上游 `"state": "ok"`；
 3. `/v1/models` 里能看到 `auto`、`auto-fast`、`auto-strong`。
+
+> **上线前核对模型名（R4）**：跑 `python3 scripts/check-upstream-models.py`——它会拿用户配置里声明的模型与上游 `/models` 当前返回的列表对一遍，列出「配置里写了、上游已经没有」的模型名（这类名字只会在真实调用时暴露 404）。未设凭据的上游会自动跳过，脚本不打印任何密钥。
 
 ### 3.7 真调一次（会花一点钱，先问用户同意）
 
@@ -191,4 +202,4 @@ cp -a config/routing.json.bak   config/routing.json
 
 ---
 
-*版本 1.0.3.15；更多细节见同目录《使用说明书》（28 页）与包内 `gateway/README.md`、`gateway/docs-1.0.3.15/`。*
+*版本 1.0.3.16；更多细节见同目录《使用说明书》（28 页）与包内 `gateway/README.md`、`gateway/docs-1.0.3.16/`。*

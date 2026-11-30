@@ -1,3 +1,20 @@
+## 1.0.3.16 — 2026-11-30
+
+处理 v1.0.3.15 复测报告的四个残留项，并同步升三包版本。
+
+### 修复 / 新增
+- **R1 旧配置升级迁移与预检**：新增 `gateway/scripts/migrate-config.py`（默认 dry-run，`--apply` 自动备份写回）。对齐四类配置契约：补 `capability_meta` 缺条目（pricebook 有价则回填，否则留空价块）、云端 0 元按 pricebook 单一真源回填或补免费标注、从 image 链移除 `vision=false` 候选、`currency_default` 归一 `CNY`。
+- **R2 署名统一**：根包 `dsh-bw-router` 的 npm `author` / `description` 统一为 `B&W`（此前残留含内部昵称）。
+- **R3 凭据硬切**：MCP 与 Skill 只认显式 `WB_GATEWAY_API_KEY` / `WB_GATEWAY_KEY_FILE`，不再内置默认凭据路径。
+- **R4 上游模型可用性核对**：新增 `gateway/scripts/check-upstream-models.py`，上线前比对配置模型与上游 `/models`，提前暴露已下线模型名。
+
+### 版本
+- 三包同步升 `0.2.6`（下载文件名 `dsh-*-0.2.6.tgz`）。
+
+### 验证
+- 迁移脚本实证：构造的四类不一致配置迁移前飘红、`--apply` 后目标用例全绿；脚本幂等。
+- 回归两段各 596 例、失败集合一致、canary 按预期红、exit 0；脱敏闸 0 命中。
+
 ## 1.0.3.15 — 2026-11-27
 
 公开件脱敏第三轮整改（对侧二次复核 P3）与发版卫生加固：

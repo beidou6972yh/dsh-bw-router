@@ -1,7 +1,7 @@
 # WB驭档·模型智能换挡系统网关 · 快速上手（用户版）
 
 > **一句话**：该用哪个模型、这一步花多少钱——它先给你一份计划，**你点头才花钱**。
-> 版本 1.0.3.15 ｜ 适合：不会写代码、但会复制粘贴命令的人 ｜ 想省事：把同目录的《Agent 安装说明》整份丢给你的 Agent，让它替你装。
+> 版本 1.0.3.16 ｜ 适合：不会写代码、但会复制粘贴命令的人 ｜ 想省事：把同目录的《Agent 安装说明》整份丢给你的 Agent，让它替你装。
 
 ---
 
@@ -23,9 +23,9 @@
 
 ```bash
 mkdir -p ~/wb-router && cd ~/wb-router
-tar -xzf gateway-1.0.3.15.tar.gz
-tar -xzf plugins-1.0.3.15.tar.gz
-tar -xzf skill-mcp-1.0.3.15.tar.gz
+tar -xzf gateway-1.0.3.16.tar.gz
+tar -xzf plugins-1.0.3.16.tar.gz
+tar -xzf skill-mcp-1.0.3.16.tar.gz
 ls
 ```
 
@@ -64,6 +64,10 @@ curl -s http://127.0.0.1:18790/health
 ```
 
 看到 `"ok": true`，且你配的服务商都是 `"state": "ok"` ⇒ **装好了**。
+
+> **从旧版本升级？** 先在 `gateway/` 目录跑 `python3 scripts/migrate-config.py` 看它要改什么，确认后加 `--apply` 写回（会自动备份）；再跑 `python3 scripts/check-upstream-models.py` 核对模型名有没有在上游下线。两条都是只读/可回滚的小脚本，不猜价、不动账本。
+>
+> **MCP / Skill 连网关的钥匙**（1.0.3.16 起）：只认显式设置的 `WB_GATEWAY_API_KEY`，或指向凭据文件的 `WB_GATEWAY_KEY_FILE`；不再有默认路径。网关没开鉴权就不用管。
 
 > 打不开管理界面就用：`http://127.0.0.1:18790/admin`（只在本机/内网能开，默认账号见发布说明）。
 >

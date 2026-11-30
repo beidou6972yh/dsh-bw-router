@@ -236,7 +236,7 @@
 id="wb驭档模型智能换挡系统网关-使用说明书零编码基础版">WB驭档·模型智能换挡系统网关
 · 使用说明书（零编码基础版）</h1>
 <blockquote>
-<p><strong>版本</strong>：1.0.3.15（2026-11-27）　<strong>展示名</strong>：WB驭档·模型智能换挡系统网关（英文可用
+<p><strong>版本</strong>：1.0.3.16（2026-11-30）　<strong>展示名</strong>：WB驭档·模型智能换挡系统网关（英文可用
 WB-GearPilot）
 <strong>读者</strong>：不会写代码，但会解压文件、会复制粘贴命令的人
 <strong>一句话</strong>：把「这次该用哪个模型、这一步要花多少钱」变成一次看得见、可确认、可复盘的流程——你点同意，它才花钱。
@@ -474,9 +474,9 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="
 <h3 id="第-1-步解包三件">4.2 第 1 步：解包三件</h3>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.15.tar.gz</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.15.tar.gz</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.15.tar.gz</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.16.tar.gz</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.16.tar.gz</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.16.tar.gz</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div>
 <p><strong>你会看到</strong>（三件）：<code>gateway  plugins  skill-mcp</code>。其中
 <code>gateway/</code> 里有
@@ -495,34 +495,56 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> sample-config/routing.json   gateway/config/routing.json</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> gateway/upstreams.json gateway/upstreams.json.bak   <span class="co"># 改前先备份；config/upstreams.json 不生效</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> json.tool gateway/config/routing.json <span class="op">&gt;</span> /dev/null   <span class="co"># 无输出＝JSON 合法</span></span></code></pre></div>
+<blockquote>
+<p><strong>旧配置升级（R1，1.0.3.16 新增）</strong>：若你的
+<code>config/</code> 来自 1.0.3.7
+时代，起服前先用迁移/预检脚本对齐契约：</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> gateway/scripts/migrate-config.py            <span class="co"># 只检查（dry-run，不改文件）</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> gateway/scripts/migrate-config.py <span class="at">--apply</span>    <span class="co"># 确认后写回（自动 .bak 备份）</span></span></code></pre></div>
+<p>它只做四件事：补 <code>capability_meta</code> 缺条目（pricebook
+有有效价则回填，否则留空价块待录入）、把云端写 0
+元却没有报价依据的按单一真源回填或补「免费」标注、从 image 链移除
+<code>vision=false</code> 的候选、把 <code>currency_default</code> 归一
+<code>CNY</code>。<strong>不猜价、不改路由算法、不动账本</strong>；脚本幂等，重复跑无副作用。</p>
+</blockquote>
 <h3 id="第-3-步把凭据放进环境变量">4.4 第 3 步：把凭据放进环境变量</h3>
 <p><strong>变量名以 <code>upstreams.json</code> 里每家的
 <code>api_key_env</code> 为准</strong>（样例是
 <code>UPSTREAM_A_API_KEY</code>
 这类名字，不是密钥本身）。真实密钥只在这个环境变量里。</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_A_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_B_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_C_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_D_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">LOCAL_UPSTREAM_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_A_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_B_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_C_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">UPSTREAM_D_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">LOCAL_UPSTREAM_API_KEY</span><span class="op">=</span><span class="st">&#39;你的真实密钥&#39;</span></span></code></pre></div>
 <p>只填你真实用到的那几家。想让变量长期生效，把这几行写进
 <code>~/.bashrc</code>，重开终端生效。</p>
+<blockquote>
+<p><strong>别混了两组凭据</strong>：上面这组是<strong>上游</strong>密钥。另有一组是<strong>访问本网关自身</strong>的
+key（启用 <code>ROUTER_API_KEY</code> 后需要）。MCP 与 Skill
+<strong>只认显式注入</strong>：<code>WB_GATEWAY_API_KEY</code>，或指向凭据文件的
+<code>WB_GATEWAY_KEY_FILE</code>（形如 <code>{"token":"…"}</code>，权限
+600）。1.0.3.16
+起<strong>不再内置任何默认凭据路径</strong>，旧机器补一行环境变量即可；网关未启用鉴权时无需任何
+key。</p>
+</blockquote>
 <p><strong>你会看到</strong>：无输出。确认是否设好：<code>echo ${UPSTREAM_A_API_KEY:+已设置}</code>
 → 输出「已设置」。<strong>别</strong>用
 <code>echo $UPSTREAM_A_API_KEY</code>（会把密钥打到屏幕上）。</p>
 <h3 id="第-4-步装两个-python-依赖">4.5 第 4 步：装两个 Python 依赖</h3>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install PyYAML requests</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install PyYAML requests</span></code></pre></div>
 <p><strong>你会看到</strong>：最后一行类似
 <code>Successfully installed ... PyYAML ... requests</code>。<strong>报错
 <code>No module named pip</code></strong>：先
 <code>python3 -m ensurepip</code>，或用系统包管理器装
 <code>python3-pip</code>。</p>
 <h3 id="第-5-步启动">4.6 第 5 步：启动</h3>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> main.py</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> main.py</span></code></pre></div>
 <p><strong>你会看到</strong>：① 先打印一行凭据加载信息，形如
 <code>凭据已加载：N 个 ref（仅内存）</code>；②
 然后<strong>停在前台不返回提示符</strong>——这就是在跑了；③
@@ -531,17 +553,17 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="
 <p>停止：在这个窗口按
 <code>Ctrl+C</code>。<strong>长期运行</strong>建议交给进程管理器(按你的部署环境选择，服务名自定义)；具体写法随环境不同，本书不展开。</p>
 <h3 id="第-6-步自检-health">4.7 第 6 步：自检 <code>/health</code></h3>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-20</span></span></code></pre></div>
-<p><strong>你会看到</strong>大致这样的结构（内容随你的配置变）：</p>
 <div class="sourceCode" id="cb8"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ok&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;uptime&quot;</span><span class="fu">:</span> <span class="fl">12.3</span><span class="fu">,</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;upstreams&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;up-a&quot;</span><span class="fu">,</span> <span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;ok&quot;</span><span class="fu">,</span> <span class="dt">&quot;circuit&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;open&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">&quot;remaining_s&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">},</span> <span class="dt">&quot;last_error&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">}</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-20</span></span></code></pre></div>
+<p><strong>你会看到</strong>大致这样的结构（内容随你的配置变）：</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;ok&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;uptime&quot;</span><span class="fu">:</span> <span class="fl">12.3</span><span class="fu">,</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;upstreams&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span><span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;up-a&quot;</span><span class="fu">,</span> <span class="dt">&quot;state&quot;</span><span class="fu">:</span> <span class="st">&quot;ok&quot;</span><span class="fu">,</span> <span class="dt">&quot;circuit&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;open&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">&quot;remaining_s&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">},</span> <span class="dt">&quot;last_error&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p><strong>判据（三条同时满足才算装好）</strong>：①
 <code>"ok": true</code>；② 你配置的每个上游 <code>state</code> 都是
 <code>ok</code>；③
@@ -818,10 +840,10 @@ L1；输入很长、含图、或输出要求很高 → L3；其余 L2。阈值�
 <p>这是<strong>价格的单一真源</strong>：估价、实付、对账都以它为准。包里没有这份文件，要你自己做。</p>
 <p><strong>路线
 A（推荐，省事）</strong>：用自带脚本抓公开价目表生成。</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price_sync.py <span class="at">--dry-run</span>                     <span class="co"># 先看抓到的价，不写文件</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price_sync.py <span class="at">--out</span> config/pricebook.json    <span class="co"># 满意了再落盘</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price_sync.py <span class="at">--dry-run</span>                     <span class="co"># 先看抓到的价，不写文件</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price_sync.py <span class="at">--out</span> config/pricebook.json    <span class="co"># 满意了再落盘</span></span></code></pre></div>
 <p><strong>路线 B</strong>：照样例结构手填。关键是每个模型的
 <code>price.input</code> / <code>price.output</code>，单位是「元 / 百万
 token」，分 <code>peak</code> /
@@ -849,13 +871,13 @@ token」，分 <code>peak</code> /
 <code>totals.unpriced_models</code> 并提示「未知部分按 0
 计（不代表免费）」。本地模型则显示「0（本地）」。</p>
 <p><strong>改完怎么验证（两条一起看）</strong>：</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import sys,json;print(json.load(sys.stdin).get(&#39;price_consistency&#39;))&quot;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price-attest.py</span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import sys,json;print(json.load(sys.stdin).get(&#39;price_consistency&#39;))&quot;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/price-attest.py</span></code></pre></div>
 <p>看到 <code>status</code> 为
 <code>consistent</code>、<code>unsourced</code> 为 0、<code>drift</code>
 为 0 就算过。本版<strong>不对固定数字作承诺</strong>——发布方部署在
-2026-11-27
+2026-11-30
 实测仍有新接入/本地自建候选未登记单价来源，故判据一律以你部署的
 <code>/health.price_consistency</code>
 为准；你自建后按你填了多少模型算。</p>
@@ -928,6 +950,11 @@ key），跟上游密钥是两套，别混。</p>
 <li><strong>一次只改一处</strong>：改完立刻验证，出问题好定位。</li>
 <li><strong>不要整份覆盖</strong>：升级时别用新包的
 <code>routing.json</code> 整体盖掉你调好的那份，要合并。</li>
+<li><strong>上线前核对模型名（R4，1.0.3.16 新增）</strong>：跑
+<code>python3 gateway/scripts/check-upstream-models.py</code>，它会拿你配置里声明的模型与上游
+<code>/models</code>
+当前返回的列表对一遍，列出「配置里写了、上游已经没有」的模型名——这类旧模型名只会在真实调用时暴露
+404。脚本跳过未设凭据的上游，也不打印任何密钥。</li>
 </ol>
 <hr />
 <p><a id="s6"></a> ## 六、开始使用（三种入口）</p>
@@ -974,10 +1001,10 @@ key），跟上游密钥是两套，别混。</p>
 最省事：本机直连（无钥匙模式）</h3>
 <p>网关默认只绑
 <code>127.0.0.1</code>、默认不验钥匙，你自己在本机可以直接开始：</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> http://127.0.0.1:18790/v1/chat/completions <span class="dt">\</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;model&quot;:&quot;auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;用一句话说明今天天气&quot;}],&quot;max_tokens&quot;:64}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-sS</span> http://127.0.0.1:18790/v1/chat/completions <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;model&quot;:&quot;auto&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;用一句话说明今天天气&quot;}],&quot;max_tokens&quot;:64}&#39;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：一段标准 OpenAI 格式 JSON（含
 <code>choices</code>、<code>usage</code> 里的 token 数），响应头带
 <code>X-Router-Decision</code>，形如
@@ -988,13 +1015,13 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href=
 <code>data: [DONE]</code>。</p>
 <h3 id="dsh-里点开就用两种插件">6.3 DSH 里点开就用（两种插件）</h3>
 <p><strong>装插件</strong>：解包
-<code>plugins-1.0.3.15.tar.gz</code>，得到 <code>dsh-wb-pro-0.2.5</code>
-与 <code>dsh-wb-max-0.2.5</code> 两个目录。把它们覆盖到你的 DSH
+<code>plugins-1.0.3.16.tar.gz</code>，得到 <code>dsh-wb-pro-0.2.6</code>
+与 <code>dsh-wb-max-0.2.6</code> 两个目录。把它们覆盖到你的 DSH
 插件目录（对应宿主版本的那份），刷新页面；涉及宿主侧文件的改动需重启一次
 DSH。</p>
 <blockquote>
-<p>插件公开下载：GitHub Release <code>v1.0.3.15</code> 资产
-<code>plugins-1.0.3.15.tar.gz</code>（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.15
+<p>插件公开下载：GitHub Release <code>v1.0.3.16</code> 资产
+<code>plugins-1.0.3.16.tar.gz</code>（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.16
 ）。</p>
 </blockquote>
 <p><strong>用起来（Max，走网关）</strong>：① 在 DSH
@@ -1068,13 +1095,13 @@ API：先计划，再执行，再回写</h3>
 <code>$WB_KEY</code> 换成你的钥匙；本机无钥匙模式可去掉 Authorization
 头）。</p>
 <p><strong>第 1 步：要一份计划（不花钱）</strong></p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WB_BASE</span><span class="op">=</span>http://127.0.0.1:18790</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WB_KEY</span><span class="op">=</span><span class="st">&#39;wb_你的钥匙&#39;</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/route/plan&quot;</span> <span class="dt">\</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;task&quot;:&quot;把三项数据汇总成一句话&quot;,&quot;strategy&quot;:&quot;auto&quot;,&quot;max_stages&quot;:2}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WB_BASE</span><span class="op">=</span>http://127.0.0.1:18790</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">WB_KEY</span><span class="op">=</span><span class="st">&#39;wb_你的钥匙&#39;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/route/plan&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;task&quot;:&quot;把三项数据汇总成一句话&quot;,&quot;strategy&quot;:&quot;auto&quot;,&quot;max_stages&quot;:2}&#39;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：<code>plan_id</code>（形如
 <code>plan-…</code>）、<code>stages</code>（每段有
 <code>stage_id</code>、<code>model.key</code>、<code>estimate</code>）、<code>totals</code>（含
@@ -1082,16 +1109,16 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href=
 <code>plan_id</code> 与第 1 段的
 <code>stage_id</code>、<code>model.key</code>。</p>
 <p><strong>第 2 步：确认后执行这一段（这一步才花钱）</strong></p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/chat/completions&quot;</span> <span class="dt">\</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;model&quot;:&quot;up-a/model-fast-0731&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;把三项数据汇总成一句话&quot;}]}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/chat/completions&quot;</span> <span class="dt">\</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;model&quot;:&quot;up-a/model-fast-0731&quot;,&quot;messages&quot;:[{&quot;role&quot;:&quot;user&quot;,&quot;content&quot;:&quot;把三项数据汇总成一句话&quot;}]}&#39;</span></span></code></pre></div>
 <p><code>model</code> 填计划里那段的 <code>model.key</code>。</p>
 <p><strong>第 3 步：把真实用量回写（对账靠它）</strong></p>
-<div class="sourceCode" id="cb16"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/route/annotation&quot;</span> <span class="dt">\</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;plan_id&quot;:&quot;plan-你的编号&quot;,&quot;stage_id&quot;:&quot;s1&quot;,&quot;model_key&quot;:&quot;up-a/model-fast-0731&quot;,&quot;confirmed&quot;:true,&quot;outcome&quot;:&quot;ok&quot;,&quot;usage&quot;:{&quot;prompt_tokens&quot;:12,&quot;completion_tokens&quot;:35}}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;</span><span class="va">$WB_BASE</span><span class="st">/v1/route/annotation&quot;</span> <span class="dt">\</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;plan_id&quot;:&quot;plan-你的编号&quot;,&quot;stage_id&quot;:&quot;s1&quot;,&quot;model_key&quot;:&quot;up-a/model-fast-0731&quot;,&quot;confirmed&quot;:true,&quot;outcome&quot;:&quot;ok&quot;,&quot;usage&quot;:{&quot;prompt_tokens&quot;:12,&quot;completion_tokens&quot;:35}}&#39;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：<code>recorded: true</code>，以及
 <code>estimate_delta</code>（预估 vs 实付的 token 差与金额差）。不带
 <code>usage</code> 就只有一条「已确认」，没有差额。</p>
@@ -1252,9 +1279,9 @@ prompt、不含历史消息</strong>，是上限近似不是承诺</td>
 <h3 id="v1routereport预估-vs-实付">7.5
 <code>/v1/route/report</code>：预估 vs 实付</h3>
 <p>主对账表：把计划里的预估与账本里的实账放一起比，可按时间范围与分组看。</p>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">&quot;http://127.0.0.1:18790/v1/route/report?range=7d&amp;group=model&quot;</span> <span class="dt">\</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="st">&quot;http://127.0.0.1:18790/v1/route/report?range=7d&amp;group=model&quot;</span> <span class="dt">\</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：两套汇总——一套来自回写（计划侧），一套来自账本（实账侧），以及
 <code>notes</code> 提示。只读到账本尾部一段数据时会标
 <code>partial</code>（不完整，别当全量）。<strong>怎么看</strong>：同一模型/同一组差得离谱
@@ -1263,10 +1290,10 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href=
 <h3 id="v1routereplay只读复算">7.6
 <code>/v1/route/replay</code>：只读复算</h3>
 <p>用当前配置把同一份计划重算一遍「如果现在跑，会怎么选、大概多少钱」，<strong>不执行、不写账</strong>。</p>
-<div class="sourceCode" id="cb18"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;http://127.0.0.1:18790/v1/route/replay&quot;</span> <span class="dt">\</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;plan_id&quot;:&quot;plan-你的编号&quot;}&#39;</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST <span class="st">&quot;http://127.0.0.1:18790/v1/route/replay&quot;</span> <span class="dt">\</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&quot;Authorization: Bearer </span><span class="va">$WB_KEY</span><span class="st">&quot;</span> <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;plan_id&quot;:&quot;plan-你的编号&quot;}&#39;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：<code>mode: "read_only"</code>，以及每段「原来选了什么、现在会选什么、有没有变、差额多少」。<strong>用途</strong>：改完配置或价格表先复算再决定是否真跑；也用于事后追查「当时为什么选它」。<strong>限制</strong>：计划状态在内存里（约
 24 小时，重启即清），过期后复算会提示计划不存在，重新生成即可。</p>
 <h3 id="admin-系列三个页面看什么">7.7 <code>/admin</code>
@@ -1728,6 +1755,9 @@ SSH 转发到本机端口，别把管理面暴露出去。</p>
 是变量名，不是密钥；<strong>密钥不进日志与账本</strong>，网关只在内存里用它，日志不打印请求体/响应体。</li>
 <li><strong>换人要换钥匙</strong>：人/设备离开就吊销并轮换客户端
 key，别只做口头交接。</li>
+<li><strong>网关自身凭据要显式（1.0.3.16 起）</strong>：MCP 与 Skill
+只认显式 <code>WB_GATEWAY_API_KEY</code> 或
+<code>WB_GATEWAY_KEY_FILE</code>，不再隐式读取任何默认路径；凭据来源因此可审计、可解释。</li>
 </ol>
 <h3 id="账本与隐私">10.2 账本与隐私</h3>
 <p>账本 <code>数据/ledger.jsonl</code>
@@ -1744,25 +1774,25 @@ key，别只做口头交接。</li>
 <code>/v1/*</code>」，不要把管理面一起开出去。开源包里没有现成的公网方案（<strong>未包含</strong>，见
 11.6）。</p>
 <h3 id="改之前先备份">10.4 改之前先备份</h3>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="va">STAMP</span><span class="op">=</span><span class="va">$(</span><span class="fu">date</span> <span class="at">-Iseconds</span><span class="va">)</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> config upstreams.json <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span>/</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> 数据 <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span>/ <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">||</span> <span class="fu">true</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="va">STAMP</span><span class="op">=</span><span class="va">$(</span><span class="fu">date</span> <span class="at">-Iseconds</span><span class="va">)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> config upstreams.json <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span>/</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> 数据 <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span>/ <span class="dv">2</span><span class="op">&gt;</span>/dev/null <span class="kw">||</span> <span class="fu">true</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-</span><span class="va">$STAMP</span><span class="st">&quot;</span></span></code></pre></div>
 <p><strong>你会看到</strong>：备份目录里有
 <code>config/</code>、<code>upstreams.json</code>、<code>数据/</code>——这就是你的回滚点。</p>
 <h3 id="回滚三步">10.5 回滚三步</h3>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 还原（&lt;备份名&gt; 换成你的目录名）</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-&lt;备份名&gt;/config/routing.json&quot;</span>   config/routing.json</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-&lt;备份名&gt;/upstreams.json&quot;</span> upstreams.json</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 重启：前台 Ctrl+C 后重新 python3 main.py；用进程管理器的 restart 你的服务</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> main.py</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 另开终端自检</span></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router/gateway</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) 还原（&lt;备份名&gt; 换成你的目录名）</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-&lt;备份名&gt;/config/routing.json&quot;</span>   config/routing.json</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> <span class="st">&quot;</span><span class="va">$HOME</span><span class="st">/wb-backup-&lt;备份名&gt;/upstreams.json&quot;</span> upstreams.json</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) 重启：前台 Ctrl+C 后重新 python3 main.py；用进程管理器的 restart 你的服务</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> main.py</span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 3) 另开终端自检</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health <span class="kw">|</span> <span class="ex">python3</span> <span class="at">-m</span> json.tool <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span></code></pre></div>
 <p><strong>注意</strong>：回滚只还原文件、不清账本。账本是你的历史事实，别为了「看起来干净」删它。</p>
 <h3 id="对外分享前检查四件事">10.6 对外分享前检查四件事</h3>
 <p>① 配置里没有密钥明文（只应有变量名）；②
@@ -2043,8 +2073,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href=
 </tr>
 </tbody>
 </table>
-<h3 id="版本与变更摘要1.0.3.158-组能力各一句">11.5
-版本与变更摘要（1.0.3.15，8 组能力各一句）</h3>
+<h3 id="版本与变更摘要1.0.3.168-组能力各一句">11.5
+版本与变更摘要（1.0.3.16，8 组能力各一句）</h3>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -2091,7 +2121,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href=
 </tr>
 </tbody>
 </table>
-<p><strong>出厂验证口径（发布方数据，2026-11-27
+<p><strong>出厂验证口径（发布方数据，2026-11-30
 实测）</strong>：网关回归<strong>两段各 596
 个用例全绿</strong>、失败集合一致、canary 按预期红、exit 0；<strong>3
 种入口</strong>（DSH Pro 插件 / DSH Max 插件 / OpenAI 兼容直连）；能力分
@@ -2136,8 +2166,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href=
 <tr class="odd">
 <td>插件公开下载渠道</td>
 <td><strong>GitHub Release</strong></td>
-<td><code>plugins-1.0.3.15.tar.gz</code> / Release
-<code>v1.0.3.15</code></td>
+<td><code>plugins-1.0.3.16.tar.gz</code> / Release
+<code>v1.0.3.16</code></td>
 </tr>
 <tr class="even">
 <td>公网接入方案</td>
@@ -2191,10 +2221,10 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href=
 <ul>
 <li>事实表：（内部编制资料，不随包）</li>
 <li>网关文档：<code>README.md</code>、<code>README.md</code>（网关代码树内）</li>
-<li>版本文档：<code>变更说明-1.0.3.15.md</code>、<code>开关开启与观察.md</code></li>
+<li>版本文档：<code>变更说明-1.0.3.16.md</code>、<code>开关开启与观察.md</code></li>
 <li>样例配置：<code>gateway/upstreams.json</code>、<code>gateway/config/routing.json</code>；字段另行核对
 <code>config/pricebook.json</code>、<code>config/api-keys.json</code></li>
-<li>其余细节以交付包内 <code>docs-1.0.3.15/</code> 与
+<li>其余细节以交付包内 <code>docs-1.0.3.16/</code> 与
 <code>README.md</code> 为准</li>
 </ul>
 <hr />
@@ -2240,7 +2270,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href=
 <td>事实表 §4、§5、§9
 三种入口、§8.2、§8.3；计划与回写必填项、<code>estimate_delta</code>、<code>pricing.policy</code>、<code>estimate_basis</code>、<code>partial</code>、计划状态
 TTL 取自 <code>router_plan.py</code>；插件交互取自
-<code>dsh-wb-pro-0.2.5/README.md</code> 与
+<code>dsh-wb-pro-0.2.6/README.md</code> 与
 <code>变更说明-1.0.3.6.md</code>；6.5
 的换模时机（<code>switch_on</code>＝<code>new_user_message</code>/<code>context_rebuild</code>、<code>tool_turns_frozen</code>、豁免项）与转发原则取自
 <code>router_plan.py</code>、<code>README.md</code>；7.7 的页面分区取自

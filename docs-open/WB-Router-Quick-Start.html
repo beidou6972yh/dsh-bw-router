@@ -237,7 +237,7 @@ id="wb驭档模型智能换挡系统网关-快速上手用户版">WB驭档·模�
 · 快速上手（用户版）</h1>
 <blockquote>
 <p><strong>一句话</strong>：该用哪个模型、这一步花多少钱——它先给你一份计划，<strong>你点头才花钱</strong>。
-版本 1.0.3.15 ｜ 适合：不会写代码、但会复制粘贴命令的人 ｜
+版本 1.0.3.16 ｜ 适合：不会写代码、但会复制粘贴命令的人 ｜
 想省事：把同目录的《Agent 安装说明》整份丢给你的 Agent，让它替你装。</p>
 </blockquote>
 <hr />
@@ -261,9 +261,9 @@ id="wb驭档模型智能换挡系统网关-快速上手用户版">WB驭档·模�
 <h3 id="第-1-步解包">第 1 步：解包</h3>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/wb-router <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> ~/wb-router</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.15.tar.gz</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.15.tar.gz</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.15.tar.gz</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.16.tar.gz</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.16.tar.gz</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.16.tar.gz</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div>
 <p>看到 <code>gateway  plugins  skill-mcp</code> 三个目录就是对的。</p>
 <h3 id="第-2-步填两个地方">第 2 步：填两个地方</h3>
@@ -312,6 +312,16 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://127.0.0.1:18790/health</span></code></pre></div>
 <p>看到 <code>"ok": true</code>，且你配的服务商都是
 <code>"state": "ok"</code> ⇒ <strong>装好了</strong>。</p>
+<blockquote>
+<p><strong>从旧版本升级？</strong> 先在 <code>gateway/</code> 目录跑
+<code>python3 scripts/migrate-config.py</code> 看它要改什么，确认后加
+<code>--apply</code> 写回（会自动备份）；再跑
+<code>python3 scripts/check-upstream-models.py</code>
+核对模型名有没有在上游下线。两条都是只读/可回滚的小脚本，不猜价、不动账本。</p>
+<p><strong>MCP / Skill 连网关的钥匙</strong>（1.0.3.16
+起）：只认显式设置的 <code>WB_GATEWAY_API_KEY</code>，或指向凭据文件的
+<code>WB_GATEWAY_KEY_FILE</code>；不再有默认路径。网关没开鉴权就不用管。</p>
+</blockquote>
 <blockquote>
 <p>打不开管理界面就用：<code>http://127.0.0.1:18790/admin</code>（只在本机/内网能开，默认账号见发布说明）。</p>
 <p><strong>费用说明</strong>：生成计划不收费；只有你点「确认开工」后才真正调用模型、产生费用，费用按服务商的真实用量计。预计金额是估算，用来帮你决策，不等于账单。</p>

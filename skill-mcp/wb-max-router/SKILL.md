@@ -71,18 +71,18 @@ $NODE $CLI exec --plan-id <id> --stage-id s1 --model <计划 model.key> --prompt
 | 优先级 | 来源 | 形态 | 说明 |
 |---|---|---|---|
 | 1（最高） | 环境变量 `WB_GATEWAY_API_KEY` | 明文 token | 显式覆盖一切；适合临时/外部机器 |
-| 2 | 文件 `WB_GATEWAY_KEY_FILE`（默认按包内 `wb-max-mcp/config/wb-remote.json` 定位，可用 `WB_GATEWAY_KEY_FILE` 覆盖；权限 600） | `{"token":"..."}` | 本机默认来源；只读，不进仓库 |
+| 2 | 文件 `WB_GATEWAY_KEY_FILE`（**必须显式指定路径；无内置默认**；权限 600） | `{"token":"..."}` | 本机文件来源；只读，不进仓库 |
 | 3 | 都没有 | — | **MCP 对需要鉴权的接口直接报可操作错误**：`未找到网关凭据：请设置 WB_GATEWAY_API_KEY 或提供可读的 WB_GATEWAY_KEY_FILE…`；health 不需要凭据，仍可用 |
 
 - **冲突处置**：env 与文件同时存在且值不同 ⇒ **env 优先**，文件被忽略（不报错，但报错信息里注明 `source=env`）。同一台机器不要长期两份不同 token。
+- **1.0.3.16 起（R3 对齐）**：MCP/Skill **只认显式凭据**，不再自动读取任何默认路径（旧版包内 `config/wb-remote.json` 与 `~/.wb-router/wb-remote.json` 都不再隐式使用）。升级旧机器时补一行 `WB_GATEWAY_KEY_FILE=<原凭据文件路径>` 或 `WB_GATEWAY_API_KEY=<key>` 即可；网关未启用鉴权时无需任何 key。
 - **外部机器（零刻/云主机/他人）**：拿不到本机 `wb-remote.json` ⇒ 向灰狼申请**短期 key**（写明用途/期限），用 `WB_GATEWAY_API_KEY` 注入；不得把 key 写进仓库、聊天记录或截图。
 - **验证三条**（照抄可跑）：
   ```bash
   NODE="$(command -v node)"; CLI="${WB_MAX_CLI:-$(ls ./skill-mcp/wb-max-mcp/bin/wb-max.mjs ./wb-max-mcp/bin/wb-max.mjs "${DSH_HOME:-/nonexistent}/tools/wb-max-mcp/bin/wb-max.mjs" "$SKILL_DIR/../wb-max-mcp/bin/wb-max.mjs" 2>/dev/null | head -1)}"; [ -f "$CLI" ] || { echo "找不到 wb-max.mjs，请设 WB_MAX_CLI 指向实际路径"; exit 2; }
   $NODE $CLI health                                              # 不需要 key
-  env -u WB_GATEWAY_API_KEY $NODE $CLI plan --task "验证文件凭据"   # 走 keyfile
-  WB_GATEWAY_API_KEY="$(python3 -c 'import json,os;print(json.load(open(os.environ.get("WB_GATEWAY_KEY_FILE", os.path.join(os.path.dirname(__file__),"..","config","wb-remote.json"))))["token"])')" \
-    $NODE $CLI plan --task "验证 env 凭据"                        # 走 env
+  WB_GATEWAY_KEY_FILE=/path/to/wb-remote.json $NODE $CLI plan --task "验证文件凭据"   # 显式 keyfile
+  WB_GATEWAY_API_KEY="<你的 key>" $NODE $CLI plan --task "验证 env 凭据"              # 显式 env
   ```
 
 ## 外部接入（可选）

@@ -1,6 +1,6 @@
 # WB驭档·模型智能换挡系统网关 · 使用说明书（零编码基础版）
 
-> **版本**：1.0.3.15（2026-11-27）　**展示名**：WB驭档·模型智能换挡系统网关（英文可用 WB-GearPilot）
+> **版本**：1.0.3.16（2026-11-30）　**展示名**：WB驭档·模型智能换挡系统网关（英文可用 WB-GearPilot）
 > **读者**：不会写代码，但会解压文件、会复制粘贴命令的人
 > **一句话**：把「这次该用哪个模型、这一步要花多少钱」变成一次看得见、可确认、可复盘的流程——你点同意，它才花钱。
 > **开源状态**：**已于 2026-11-22 开源**；仓库 `https://github.com/beidou6972yh/dsh-bw-router`，许可证 **MIT**（详见 §11.6）。
@@ -134,9 +134,9 @@ cd ~/wb-router
 
 ```bash
 cd ~/wb-router
-tar -xzf gateway-1.0.3.15.tar.gz
-tar -xzf plugins-1.0.3.15.tar.gz
-tar -xzf skill-mcp-1.0.3.15.tar.gz
+tar -xzf gateway-1.0.3.16.tar.gz
+tar -xzf plugins-1.0.3.16.tar.gz
+tar -xzf skill-mcp-1.0.3.16.tar.gz
 ls
 ```
 
@@ -155,6 +155,15 @@ cp -a gateway/upstreams.json gateway/upstreams.json.bak   # 改前先备份；co
 python3 -m json.tool gateway/config/routing.json > /dev/null   # 无输出＝JSON 合法
 ```
 
+> **旧配置升级（R1，1.0.3.16 新增）**：若你的 `config/` 来自 1.0.3.7 时代，起服前先用迁移/预检脚本对齐契约：
+>
+> ```bash
+> python3 gateway/scripts/migrate-config.py            # 只检查（dry-run，不改文件）
+> python3 gateway/scripts/migrate-config.py --apply    # 确认后写回（自动 .bak 备份）
+> ```
+>
+> 它只做四件事：补 `capability_meta` 缺条目（pricebook 有有效价则回填，否则留空价块待录入）、把云端写 0 元却没有报价依据的按单一真源回填或补「免费」标注、从 image 链移除 `vision=false` 的候选、把 `currency_default` 归一 `CNY`。**不猜价、不改路由算法、不动账本**；脚本幂等，重复跑无副作用。
+
 ### 4.4 第 3 步：把凭据放进环境变量
 
 **变量名以 `upstreams.json` 里每家的 `api_key_env` 为准**（样例是 `UPSTREAM_A_API_KEY` 这类名字，不是密钥本身）。真实密钥只在这个环境变量里。
@@ -168,6 +177,8 @@ export LOCAL_UPSTREAM_API_KEY='你的真实密钥'
 ```
 
 只填你真实用到的那几家。想让变量长期生效，把这几行写进 `~/.bashrc`，重开终端生效。
+
+> **别混了两组凭据**：上面这组是**上游**密钥。另有一组是**访问本网关自身**的 key（启用 `ROUTER_API_KEY` 后需要）。MCP 与 Skill **只认显式注入**：`WB_GATEWAY_API_KEY`，或指向凭据文件的 `WB_GATEWAY_KEY_FILE`（形如 `{"token":"…"}`，权限 600）。1.0.3.16 起**不再内置任何默认凭据路径**，旧机器补一行环境变量即可；网关未启用鉴权时无需任何 key。
 
 **你会看到**：无输出。确认是否设好：`echo ${UPSTREAM_A_API_KEY:+已设置}` → 输出「已设置」。**别**用 `echo $UPSTREAM_A_API_KEY`（会把密钥打到屏幕上）。
 
@@ -341,7 +352,7 @@ curl -s http://127.0.0.1:18790/health | python3 -c "import sys,json;print(json.l
 python3 scripts/price-attest.py
 ```
 
-看到 `status` 为 `consistent`、`unsourced` 为 0、`drift` 为 0 就算过。本版**不对固定数字作承诺**——发布方部署在 2026-11-27 实测仍有新接入/本地自建候选未登记单价来源，故判据一律以你部署的 `/health.price_consistency` 为准；你自建后按你填了多少模型算。
+看到 `status` 为 `consistent`、`unsourced` 为 0、`drift` 为 0 就算过。本版**不对固定数字作承诺**——发布方部署在 2026-11-30 实测仍有新接入/本地自建候选未登记单价来源，故判据一律以你部署的 `/health.price_consistency` 为准；你自建后按你填了多少模型算。
 
 ### 5.5 `api-keys.json`：谁能用
 
@@ -374,6 +385,7 @@ python3 scripts/price-attest.py
 1. **改前先备份**：`cp -a config/routing.json "config/routing.json.bak-$(date -Iseconds)"`。
 2. **一次只改一处**：改完立刻验证，出问题好定位。
 3. **不要整份覆盖**：升级时别用新包的 `routing.json` 整体盖掉你调好的那份，要合并。
+4. **上线前核对模型名（R4，1.0.3.16 新增）**：跑 `python3 gateway/scripts/check-upstream-models.py`，它会拿你配置里声明的模型与上游 `/models` 当前返回的列表对一遍，列出「配置里写了、上游已经没有」的模型名——这类旧模型名只会在真实调用时暴露 404。脚本跳过未设凭据的上游，也不打印任何密钥。
 
 ---
 
@@ -406,9 +418,9 @@ curl -sS http://127.0.0.1:18790/v1/chat/completions \
 
 ### 6.3 DSH 里点开就用（两种插件）
 
-**装插件**：解包 `plugins-1.0.3.15.tar.gz`，得到 `dsh-wb-pro-0.2.5` 与 `dsh-wb-max-0.2.5` 两个目录。把它们覆盖到你的 DSH 插件目录（对应宿主版本的那份），刷新页面；涉及宿主侧文件的改动需重启一次 DSH。
+**装插件**：解包 `plugins-1.0.3.16.tar.gz`，得到 `dsh-wb-pro-0.2.6` 与 `dsh-wb-max-0.2.6` 两个目录。把它们覆盖到你的 DSH 插件目录（对应宿主版本的那份），刷新页面；涉及宿主侧文件的改动需重启一次 DSH。
 
-> 插件公开下载：GitHub Release `v1.0.3.15` 资产 `plugins-1.0.3.15.tar.gz`（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.15 ）。
+> 插件公开下载：GitHub Release `v1.0.3.16` 资产 `plugins-1.0.3.16.tar.gz`（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.16 ）。
 
 **用起来（Max，走网关）**：① 在 DSH 模型选择里选网关模型（`auto` / `auto-fast` / `auto-strong`）；② 输入区点「生成计划」；③ 计划卡出现在输入区上方，每段写着用哪个模型、大概多少钱；④ 点「确认开工」，会话切到第 1 段模型；⑤ 状态栏显示 `[路由] 第 n/N 段 · 当前模型 · 已花 … · 下一段：…`，按提示逐段推进；开工前可在计划卡上给某段换模型。
 
@@ -741,6 +753,7 @@ curl -s -X POST "http://127.0.0.1:18790/v1/route/replay" \
 1. **只放环境变量**（或你本机的凭据文件），不写进 JSON 配置、不进仓库、不进聊天记录、不进截图。
 2. **配置里只写变量名**：`upstreams.json` 的 `api_key_env` 是变量名，不是密钥；**密钥不进日志与账本**，网关只在内存里用它，日志不打印请求体/响应体。
 3. **换人要换钥匙**：人/设备离开就吊销并轮换客户端 key，别只做口头交接。
+4. **网关自身凭据要显式（1.0.3.16 起）**：MCP 与 Skill 只认显式 `WB_GATEWAY_API_KEY` 或 `WB_GATEWAY_KEY_FILE`，不再隐式读取任何默认路径；凭据来源因此可审计、可解释。
 
 ### 10.2 账本与隐私
 
@@ -843,7 +856,7 @@ curl -s http://127.0.0.1:18790/health | python3 -m json.tool | head -5
 | `ROUTER_B4_SHADOW` / `ROUTER_B5_PASSTHROUGH` / `ROUTER_B5_PASSTHROUGH_KEYS` | B4 影子判定 / B5 总闸 / 限定钥匙 | 关 / 关 / 空 |
 | `WB_API_KEYS_REQUIRED` | 强制开启 per-key 校验（优先于文件里的 `required`） | 跟随文件 |
 
-### 11.5 版本与变更摘要（1.0.3.15，8 组能力各一句）
+### 11.5 版本与变更摘要（1.0.3.16，8 组能力各一句）
 
 | 组 | 一句话 |
 |---|---|
@@ -856,7 +869,7 @@ curl -s http://127.0.0.1:18790/health | python3 -m json.tool | head -5
 | A0/L5 价格单源 | 价格只以 `pricebook.json` 为准，默认自证覆盖与偏差 |
 | 观测 | 账本记 `ctx_gov`，响应头给窗口/预算/已用/裁剪/档位 |
 
-**出厂验证口径（发布方数据，2026-11-27 实测）**：网关回归**两段各 596 个用例全绿**、失败集合一致、canary 按预期红、exit 0；**3 种入口**（DSH Pro 插件 / DSH Max 插件 / OpenAI 兼容直连）；能力分 **8 组**；账本**只记特征、不记正文**。价格自证分区与上游家数一律以你自己部署的 `/health` 为准。
+**出厂验证口径（发布方数据，2026-11-30 实测）**：网关回归**两段各 596 个用例全绿**、失败集合一致、canary 按预期红、exit 0；**3 种入口**（DSH Pro 插件 / DSH Max 插件 / OpenAI 兼容直连）；能力分 **8 组**；账本**只记特征、不记正文**。价格自证分区与上游家数一律以你自己部署的 `/health` 为准。
 
 ### 11.6 待确认 / 未验证清单
 
@@ -866,7 +879,7 @@ curl -s http://127.0.0.1:18790/health | python3 -m json.tool | head -5
 | 开源初版系统要求 | **部分未验证** | Linux/容器已验证；**Windows/macOS 原生安装未验证** |
 | 开源版管理面板默认账号 | **admin/admin（源码默认值）** | 首次登录后立刻改口令；管理面只绑 `127.0.0.1` |
 | 上游名单与价格表 | **随你自配** | 本书不承诺任何具体价格与上游清单 |
-| 插件公开下载渠道 | **GitHub Release** | `plugins-1.0.3.15.tar.gz` / Release `v1.0.3.15` |
+| 插件公开下载渠道 | **GitHub Release** | `plugins-1.0.3.16.tar.gz` / Release `v1.0.3.16` |
 | 公网接入方案 | **未包含** | 开源包只保证「只绑回环＋只放行 `/health` 与 `/v1/*`」；要对外请自建反向代理与白名单 |
 
 ### 11.7 术语小词典
@@ -884,9 +897,9 @@ curl -s http://127.0.0.1:18790/health | python3 -m json.tool | head -5
 
 - 事实表：（内部编制资料，不随包）
 - 网关文档：`README.md`、`README.md`（网关代码树内）
-- 版本文档：`变更说明-1.0.3.15.md`、`开关开启与观察.md`
+- 版本文档：`变更说明-1.0.3.16.md`、`开关开启与观察.md`
 - 样例配置：`gateway/upstreams.json`、`gateway/config/routing.json`；字段另行核对 `config/pricebook.json`、`config/api-keys.json`
-- 其余细节以交付包内 `docs-1.0.3.15/` 与 `README.md` 为准
+- 其余细节以交付包内 `docs-1.0.3.16/` 与 `README.md` 为准
 
 ---
 
@@ -901,7 +914,7 @@ curl -s http://127.0.0.1:18790/health | python3 -m json.tool | head -5
 | 三、安装前准备 | 事实表 §11-2（系统要求未验证口径）、§2（Python 3.12、两个依赖、18790）、§8.2 |
 | 四、安装 | 事实表 §8.1 安装步骤、§2 服务形态；期望输出取自 `README.md` 启动与 `/health`；回归判据取自 `run-tests.sh` 头部说明 |
 | 五、模型配置 | 事实表 §8.2、§11-4；字段名取自 `gateway/upstreams.json`、`gateway/config/routing.json`、`config/pricebook.json`、`config/api-keys.json`；价格命令取自 `scripts/price_sync.py`、`scripts/price-attest.py` 头部说明 |
-| 六、七章 | 事实表 §4、§5、§9 三种入口、§8.2、§8.3；计划与回写必填项、`estimate_delta`、`pricing.policy`、`estimate_basis`、`partial`、计划状态 TTL 取自 `router_plan.py`；插件交互取自 `dsh-wb-pro-0.2.5/README.md` 与 `变更说明-1.0.3.6.md`；6.5 的换模时机（`switch_on`＝`new_user_message`/`context_rebuild`、`tool_turns_frozen`、豁免项）与转发原则取自 `router_plan.py`、`README.md`；7.7 的页面分区取自 `admin.html`、`admin-live.html` |
+| 六、七章 | 事实表 §4、§5、§9 三种入口、§8.2、§8.3；计划与回写必填项、`estimate_delta`、`pricing.policy`、`estimate_basis`、`partial`、计划状态 TTL 取自 `router_plan.py`；插件交互取自 `dsh-wb-pro-0.2.6/README.md` 与 `变更说明-1.0.3.6.md`；6.5 的换模时机（`switch_on`＝`new_user_message`/`context_rebuild`、`tool_turns_frozen`、豁免项）与转发原则取自 `router_plan.py`、`README.md`；7.7 的页面分区取自 `admin.html`、`admin-live.html` |
 | 八、开关与灰度 | 事实表 §5（8 组能力与默认值）；逐项开启方法/观察指标/回滚取自 `开关开启与观察.md`；上下文治理口径取自 `变更说明-1.0.3.6.md` |
 | 九、常见问题 | 事实表 §8.4 错误码表；本地 503 细节与熔断时长取自 `README.md`；计划过期取自 `router_plan.py`；其余为安装运维常识（不引入新数字） |
 | 十、十一章 | 事实表 §10、§6「只记特征不记正文」、§8.3 端点、§8.4 错误码、§5 能力组、§6 硬数字、§11 待确认；字段速查来自样例配置与 `ROUTER_*` 环境变量（见 `开关开启与观察.md`） |

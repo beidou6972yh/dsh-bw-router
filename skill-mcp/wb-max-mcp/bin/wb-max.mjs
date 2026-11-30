@@ -2,10 +2,9 @@
 // Thin CLI for non-MCP clients: wb-max plan ... / wb-max exec ...
 import { readFileSync } from 'node:fs';
 const BASE = (process.env.WB_GATEWAY_URL || 'http://127.0.0.1:18790').replace(/\/+$/, '');
-// 不再写死安装路径；按包内相对位置定位，可用环境变量覆盖。
-const KEY_FILE = process.env.WB_GATEWAY_KEY_FILE
-  || new URL('../../config/wb-remote.json', import.meta.url).pathname;
-function key(){const e=(process.env.WB_GATEWAY_API_KEY||'').trim();if(e)return e;try{return String(JSON.parse(readFileSync(KEY_FILE,'utf8')).token||'').trim()}catch{return ''}}
+// 1.0.3.16（R3）：只认显式凭据，不再内置任何默认路径。
+const KEY_FILE = (process.env.WB_GATEWAY_KEY_FILE || '').trim();
+function key(){const e=(process.env.WB_GATEWAY_API_KEY||'').trim();if(e)return e;if(!KEY_FILE)return '';try{return String(JSON.parse(readFileSync(KEY_FILE,'utf8')).token||'').trim()}catch{return ''}}
 async function api(path, method='GET', body){const h={accept:'application/json'};const k=key();if(k)h.authorization=`Bearer ${k}`;if(body!==undefined)h['content-type']='application/json';const r=await fetch(BASE+path,{method,headers:h,...(body===undefined?{}:{body:JSON.stringify(body)})});const t=await r.text();let d;try{d=JSON.parse(t)}catch{d={ok:false,error:t.slice(0,500)}};return{status:r.status,ok:r.ok,data:d}}
 function arg(name, def=''){const i=process.argv.indexOf('--'+name);return i>=0?process.argv[i+1]:def}
 const cmd=process.argv[2]||'help';
@@ -21,15 +20,15 @@ if(cmd==='health'){const r=await api('/health');console.log(JSON.stringify({stat
 if(cmd==='doctor'){
   // Q2-4（2026-11-18）：一条命令自检「我该不该连、连哪个」——不打印任何密钥。
   const envKey=(process.env.WB_GATEWAY_API_KEY||'').trim();
-  let fileKey='';try{fileKey=String(JSON.parse(readFileSync(KEY_FILE,'utf8')).token||'').trim()}catch{}
-  const out={base:BASE,key:{source:envKey?'env(wb)':'file',file:KEY_FILE,present:!!(envKey||fileKey)},
+  let fileKey='';if(KEY_FILE){try{fileKey=String(JSON.parse(readFileSync(KEY_FILE,'utf8')).token||'').trim()}catch{}}
+  const out={base:BASE,key:{source:envKey?'env(wb)':(fileKey?'file':'none'),file:KEY_FILE||null,present:!!(envKey||fileKey)},
     health:{reachable:false,status:null,error:null},hint:''};
   try{
     const r=await fetch(BASE+'/health',{signal:AbortSignal.timeout(4000)});
     out.health.status=r.status;out.health.reachable=r.status===200;
     if(!r.ok)out.health.error='HTTP '+r.status;
   }catch(e){out.health.error=String(e&&e.message||e)}
-  if(!out.key.present)out.hint='缺少 key：设 WB_GATEWAY_API_KEY 或把 {"token":"..."} 写入 '+KEY_FILE;
+  if(!out.key.present)out.hint='缺少 key：请显式设置 WB_GATEWAY_API_KEY，或设置 WB_GATEWAY_KEY_FILE 指向凭据文件（形如 {"token":"..."}；本版起无内置默认路径）';
   else if(!out.health.reachable)out.hint='网关不可达（本机默认只绑 127.0.0.1:18790；外部用 https://gateway.example.com）';
   else out.hint='ok';
   console.log(JSON.stringify(out,null,2));process.exit(out.health.reachable?0:2);

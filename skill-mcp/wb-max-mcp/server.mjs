@@ -2,11 +2,10 @@
 // Minimal MCP stdio server for WB-GearPilot. No dependencies.
 import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 
 const BASE = (process.env.WB_GATEWAY_URL || 'http://127.0.0.1:18790').replace(/\/+$/, '');
-const KEY_FILE = process.env.WB_GATEWAY_KEY_FILE || join(homedir(), '.wb-router', 'wb-remote.json');
+// 1.0.3.16（R3）：只认显式凭据，不再内置任何默认路径。
+const KEY_FILE = (process.env.WB_GATEWAY_KEY_FILE || '').trim();
 // ── Q3-7（2026-11-18）：凭据契约闭合 ─────────────────────────────────────
 // 优先级：WB_GATEWAY_API_KEY(env) > WB_GATEWAY_KEY_FILE(文件，{"token":"…"})
 // 两者都没有时：health/capabilities 仍可访问（网关 AUTH_EXEMPT_PATHS），
@@ -15,10 +14,12 @@ const KEY_EXEMPT_PATHS = new Set(['/health', '/v1/route/capabilities']);
 function keyInfo() {
   const env = (process.env.WB_GATEWAY_API_KEY || '').trim();
   if (env) return { token: env, source: 'env' };
-  try {
-    const token = String(JSON.parse(readFileSync(KEY_FILE, 'utf8')).token || '').trim();
-    if (token) return { token, source: `file:${KEY_FILE}` };
-  } catch { /* 文件缺失/坏 JSON ⇒ 明确报错，不猜 */ }
+  if (KEY_FILE) {
+    try {
+      const token = String(JSON.parse(readFileSync(KEY_FILE, 'utf8')).token || '').trim();
+      if (token) return { token, source: `file:${KEY_FILE}` };
+    } catch { /* 文件缺失/坏 JSON ⇒ 明确报错，不猜 */ }
+  }
   return { token: '', source: 'none' };
 }
 async function api(path, method = 'GET', body) {
@@ -34,8 +35,8 @@ async function api(path, method = 'GET', body) {
   // 401 时把"凭据来源"带出来，便于判断是 env/file 哪一路失效（不含 token 本身）
   if (r.status === 401 && data && typeof data === 'object') {
     data.credential = { source: ki.source, provided: Boolean(ki.token) };
-    data.hint = '网关已启用鉴权：请设置 WB_GATEWAY_API_KEY，或提供可读的 WB_GATEWAY_KEY_FILE'
-      + `（默认 ${KEY_FILE}，形如 {"token":"…"}，权限 600）。网关未启用鉴权时无需任何 key。`;
+    data.hint = '网关已启用鉴权：请显式设置 WB_GATEWAY_API_KEY，或设置 WB_GATEWAY_KEY_FILE 指向可读的凭据文件'
+      + '（形如 {"token":"…"}，权限 600；本版起不再内置默认凭据路径）。网关未启用鉴权时无需任何 key。';
   }
   return { status: r.status, ok: r.ok, data };
 }

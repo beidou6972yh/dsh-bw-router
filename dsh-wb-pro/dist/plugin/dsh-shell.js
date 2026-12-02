@@ -517,7 +517,12 @@ function priceFilePath() {
     return join(home, 'config', 'wb-model-prices.json');
 }
 let _priceCache = { file: '', mtime: -1, map: {} };
-async function priceOverrides() {
+/**
+ * 价格覆盖（可选）。三条边界必须都落到「无覆盖」，不得沿用旧缓存：
+ *   冷启动缺文件 / 读成功后文件被删 / 切换到没有该文件的部署根。
+ * 任何读取失败一律清空缓存并返回空表；下一次调用会重新尝试。
+ */
+export async function priceOverrides() {
     const file = priceFilePath();
     try {
         const mtime = (await import('node:fs')).statSync(file).mtimeMs;
@@ -525,8 +530,11 @@ async function priceOverrides() {
             const doc = JSON.parse(await readFile(file, 'utf8'));
             _priceCache = { file, mtime, map: doc.prices || {} };
         }
-    } catch { /* missing file = no overrides */ }
-    return _priceCache.map;
+        return _priceCache.map;
+    } catch {
+        _priceCache = { file, mtime: -1, map: {} };
+        return {};
+    }
 }
 /** 官方 DeepSeek 峰谷：工作日 09:00-12:00、14:00-18:00；周末全天低谷。 */
 function isPeakNow(date = new Date()) {

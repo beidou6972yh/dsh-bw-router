@@ -1,4 +1,7 @@
 import type { CapabilityEntry, ModelEntry } from '../core/types.js';
+import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import type { DshConfigPaths } from '../adapters/dsh-config.js';
 import { readDshConfig } from '../adapters/dsh-config.js';
 import type { DshProviderConfig } from '../adapters/dsh-discovery.js';
@@ -802,9 +805,73 @@ export function declaredDocumentPath(
 }
 
 /** Discovery is read-only and never fatal: a broken config is "no models yet". */
+/** 价格覆盖文件（可选）：DSH_HOME 显式优先，缺省用 DSH 官方默认 home（~/.dsh）。 */
+function priceFilePath(): string {
+  const home = process.env.DSH_HOME || join(homedir(), '.dsh');
+  return join(home, 'config', 'wb-model-prices.json');
+}
+
+let _priceCache: { file: string; mtime: number; map: Record<string, Record<string, unknown>> } = {
+  file: '',
+  mtime: -1,
+  map: {},
+};
+
+/**
+ * 价格覆盖（可选）。三条边界都必须落到「无覆盖」，不得沿用旧缓存：
+ * 冷启动缺文件 / 读成功后文件被删 / 切换到没有该文件的部署根。
+ * 任何读取失败一律清空缓存并返回空表；下一次调用会重新尝试。
+ */
+export async function priceOverrides(): Promise<Record<string, Record<string, unknown>>> {
+  const file = priceFilePath();
+  try {
+    const mtime = (await import('node:fs')).statSync(file).mtimeMs;
+    if (file !== _priceCache.file || mtime !== _priceCache.mtime) {
+      const doc = JSON.parse(await readFile(file, 'utf8')) as { prices?: Record<string, Record<string, unknown>> };
+      _priceCache = { file, mtime, map: doc.prices || {} };
+    }
+    return _priceCache.map;
+  } catch {
+    _priceCache = { file, mtime: -1, map: {} };
+    return {};
+  }
+}
+
+/** 官方 DeepSeek 峰谷：工作日 09:00-12:00、14:00-18:00；周末全天低谷。 */
+function isPeakNow(date = new Date()): boolean {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Shanghai',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type: string): string => parts.find((part) => part.type === type)?.value || '';
+  if (['Sat', 'Sun'].includes(get('weekday'))) return false;
+  const minutes = Number(get('hour')) * 60 + Number(get('minute'));
+  return (minutes >= 9 * 60 && minutes < 12 * 60) || (minutes >= 14 * 60 && minutes < 18 * 60);
+}
+
 export function modelSource(ctx: DshHostContext): () => Promise<ModelEntry[]> {
   const report = modelReport(ctx);
-  return async () => (await report()).models;
+  return async () => {
+    const models = (await report()).models;
+    const prices = await priceOverrides();
+    const peak = isPeakNow();
+    return models.map((model) => {
+      const bareId = String(model.id || '').replace(/^wb-gateway\//, '');
+      const row = (prices[model.id] || prices[bareId]) as Record<string, any> | undefined;
+      if (!row) return model;
+      const inputPerMTok = peak ? row.inputPeakPerMTok : row.inputOffpeakPerMTok;
+      const outputPerMTok = peak ? row.outputPeakPerMTok : row.outputOffpeakPerMTok;
+      const pricing = {
+        ...model.pricing,
+        inputPerMTok: inputPerMTok ?? row.inputPeakPerMTok ?? null,
+        outputPerMTok: outputPerMTok ?? row.outputPeakPerMTok ?? null,
+      } as ModelEntry['pricing'] & { state?: string; label?: string };
+      return { ...model, pricing };
+    });
+  };
 }
 
 /**

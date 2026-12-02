@@ -87,7 +87,9 @@ export class DshModelAdapter implements DshModelSelection {
   }
 
   current(sessionId?: string): string {
-    return this.deps.readCurrent(sessionId || this.id);
+    // 统一读成注册键空间：网关候选优先会让会话落在 `wb-gateway/<原生键>`，
+    // 而计划/台账用原生键；剥掉一层前缀才能比较（否则每次切段都被判 unverified）。
+    return normalizeModelKey(this.deps.readCurrent(sessionId || this.id));
   }
 
   /** Model key of the user's global default, or undefined when not observable. */
@@ -226,6 +228,46 @@ export function splitModelKey(modelKey: string): { provider: string; model: stri
     throw new Error(`splitModelKey: malformed model key "${modelKey}"`);
   }
   return { provider: modelKey.slice(0, index), model: modelKey.slice(index + 1) };
+}
+
+/**
+ * Model keys come in two spaces: the registry/plan space (`provider/model`) and
+ * the routing space (`wb-gateway/provider/model`). One leading `wb-gateway/` is
+ * routing plumbing, not a different model.
+ */
+export function normalizeModelKey(key: string): string {
+  const raw = typeof key === 'string' ? key : String(key ?? '');
+  return raw.startsWith('wb-gateway/') ? raw.slice('wb-gateway/'.length) : raw;
+}
+
+/**
+ * Providers that are DSH 直连桥：网关不代理它们，只有原生一种写法。
+ *
+ * 不写死具体键：由部署方用 WB_DIRECT_BRIDGE_PROVIDERS（逗号分隔）声明。
+ * 未配置＝不启用该捷径，走「网关优先、失败退原生」的通用路径。
+ */
+const DIRECT_BRIDGE_PROVIDERS = String(process.env.WB_DIRECT_BRIDGE_PROVIDERS || '')
+  .split(',')
+  .map((value) => value.trim())
+  .filter(Boolean);
+
+/**
+ * Ordered (provider, model) candidates for one registry key.
+ *
+ * The gateway candidate comes first (it owns in-chain fallback and accounting);
+ * the native pair is the fallback. A declared direct-bridge provider gets the
+ * native pair only: the gateway does not proxy it, so a gateway attempt would be
+ * a guaranteed round trip to nowhere.
+ */
+export function selectTargets(modelKey: string): Array<{ provider: string; model: string }> {
+  const raw = String(modelKey ?? '');
+  const key = raw.startsWith('wb-gateway/') ? raw.slice('wb-gateway/'.length) : raw;
+  const { provider, model } = splitModelKey(key);
+  if (DIRECT_BRIDGE_PROVIDERS.includes(provider)) return [{ provider, model }];
+  return [
+    { provider: 'wb-gateway', model: key },
+    { provider, model },
+  ];
 }
 
 /**

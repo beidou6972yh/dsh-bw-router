@@ -80,9 +80,9 @@ function fakeHost(overrides: Partial<DshHostContext> = {}) {
   const routes: { kind: string; path: string; handler: (req: DshHttpRequest, res: DshHttpResponse) => unknown }[] = [];
   const effects: (() => void)[] = [];
   let current = 'deepseek/flash';
-  const ctx: DshHostContext = {
-    webServer: { register: (route) => routes.push(route) },
-    effect: (fn) => {
+  const ctx = {
+    webServer: { register: (route: (typeof routes)[number]) => routes.push(route) },
+    effect: (fn: () => void | (() => void)) => {
       const teardown = fn();
       if (teardown) effects.push(teardown);
     },
@@ -102,7 +102,9 @@ function fakeHost(overrides: Partial<DshHostContext> = {}) {
     profileCandidates: [],
     ...overrides,
   };
-  return { ctx, routes, effects };
+  // connection 是 0.2.7 信任闸要求宿主提供的服务；DshHostContext 未声明可选字段，
+  // 这里以夹具身份显式转型（真实宿主由 Cordis inject 保证解析）。
+  return { ctx: ctx as unknown as DshHostContext, routes, effects };
 }
 
 describe('shell wiring', () => {

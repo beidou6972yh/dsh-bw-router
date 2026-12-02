@@ -2,34 +2,33 @@
 
 **把「这次该用哪个模型、这一步要花多少钱」变成一次看得见、可确认、可复盘的流程——你点同意，它才花钱。**
 
-[![WB驭档·模型智能换挡系统 1.0.3.16 开源海报：专业人做专业事，又快又好还省钱](docs-open/WB-Router-Poster-web.png)](docs-open/WB-Router-Poster@2x.png)
+[![WB驭档·模型智能换挡系统 1.0.3.17 开源海报：专业人做专业事，又快又好还省钱](docs-open/WB-Router-Poster-web.png)](docs-open/WB-Router-Poster@2x.png)
 
 > 点海报看 2160×5120 原图（[直接下载](docs-open/WB-Router-Poster@2x.png)）｜可编辑源：[WB-Router-Poster.html](docs-open/WB-Router-Poster.html)
 
-本仓库是 **WB驭档·模型智能换挡系统 1.0.3.16** 的开源发布仓，含：
+本仓库是 **WB驭档·模型智能换挡系统 1.0.3.17** 的开源发布仓，含：
 
 | 路径 | 是什么 |
 |---|---|
 | `gateway/` | Python 单进程、OpenAI 兼容的WB驭档·模型智能换挡系统网关（规划 → 确认 → 逐段执行 → 回写真实花费） |
-| `dsh-wb-max/` | DSH Max 插件 0.2.6：网关形态的前端入口（计划卡、确认、会话内切模型） |
-| `dsh-wb-pro/` | DSH Pro 插件 0.2.6：DSH 原生规划的模型路由（不依赖网关） |
-| 仓库根（`dsh-bw-router`） | B&W联合插件 0.2.6；沿用历史发布名 |
+| `dsh-wb-max/` | DSH Max 插件 0.2.7：网关形态的前端入口（计划卡、确认、会话内切模型） |
+| `dsh-wb-pro/` | DSH Pro 插件 0.2.7：DSH 原生规划的模型路由（不依赖网关） |
+| 仓库根（`dsh-bw-router`） | B&W联合插件 0.2.7；沿用历史发布名 |
 | `skill-mcp/` | `wb-max-router` 技能与 `wb-max-mcp` MCP 服务 |
 | `docs-open/` | 使用说明书、快速上手、Agent 安装说明、开源海报（md/html/pdf） |
-| `release-notes-1.0.3.16/` | 变更说明、测试清单、开关与观察、包校验说明 |
+| `release-notes-1.0.3.17/` | 变更说明、测试清单、开关与观察、包校验说明 |
 
-> **版本**：`1.0.3.16`（2026-11-30）。本版处理 v1.0.3.15 复测报告的四个残留项：① 旧配置升级迁移/预检脚本（R1）；② 包署名统一 `B&W`（R2）；③ MCP/Skill 凭据硬切为只认显式注入（R3）；④ 上游模型可用性核对脚本（R4）。三包版本同步升 `0.2.6`；网关运行时行为不变、路由算法与账本口径不变。
-> **许可**：MIT。**默认只绑 `127.0.0.1`**；管理面请勿对公网开放。
+> **版本**：`1.0.3.17`（2026-12-02）。本版**只改插件、不动网关**：恢复 0.2.1 曾有的 **DSH 连接信任闸**（`/router/*`、`/wb-max/*` 进门先验票，未认证即 403，fail-closed），三包同步升 `0.2.7`；网关运行时代码、路由算法与账本口径零改动。
 
 ## 一、快速开始（三件包）
 
-从 [Release v1.0.3.16](https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.16) 下载：
+从 [Release v1.0.3.17](https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.17) 下载：
 
 ```sh
 mkdir -p ~/wb-router && cd ~/wb-router
-tar -xzf gateway-1.0.3.16.tar.gz
-tar -xzf plugins-1.0.3.16.tar.gz
-tar -xzf skill-mcp-1.0.3.16.tar.gz
+tar -xzf gateway-1.0.3.17.tar.gz
+tar -xzf plugins-1.0.3.17.tar.gz
+tar -xzf skill-mcp-1.0.3.17.tar.gz
 ls   # gateway  plugins  skill-mcp
 ```
 
@@ -51,18 +50,18 @@ ls   # gateway  plugins  skill-mcp
 
 ```sh
 # 联合插件（本仓根，历史发布名）
-dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.16/dsh-bw-router-0.2.6.tgz'
+dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.17/dsh-bw-router-0.2.7.tgz'
 
 # WB-GearPilot Max / Pro（Release 资产）
-dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.16/dsh-wb-max-0.2.6.tgz'
-dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.16/dsh-wb-pro-0.2.6.tgz'
+dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.17/dsh-wb-max-0.2.7.tgz'
+dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.17/dsh-wb-pro-0.2.7.tgz'
 ```
 
 装完重启一次承载插件的宿主（`dsh web`）。三个包都声明 `dsh.bundle`，装后自动启用。
 
 > 插件的 HTTP 路由在入口先过 DSH 连接信任检查（`ctx.connection.requestRejection`）：**未经 DSH 认证的请求会被当场拒掉（401/403）**，因此脚本或 `curl` 不能再用免检方式直连这些路由，需要 DSH 的浏览器认证或 API 凭据。
 
-## 三、网关能力（1.0.3.16）
+## 三、网关能力（1.0.3.17）
 
 - **规划/确认/执行/回写**：`POST /v1/route/plan` → 用户确认 → `POST /v1/chat/completions`（OpenAI 兼容，支持流式）→ `POST /v1/route/annotation`。
 - **B1 边界纪律**：plan 每段只读 `boundary_policy`；`GET /v1/route/discipline` 只读聚合；违约只记账不阻断。
@@ -75,7 +74,7 @@ dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/rele
 - **R4/R5 上下文治理**：`context_governor=shadow`（默认观测）；预算＝窗口−max(1024, ⌈0.2×窗口⌉)；超窗结构化 400；超时 read 270s / stream 600s；trim/413 默认关。
 - **观测**：账本 `ctx_gov` 与 `X-DSH-Context-*` / `X-DSH-Band` 响应头。
 
-## 四、仓库根插件：B&W dsh-bw-router（0.2.6）
+## 四、仓库根插件：B&W dsh-bw-router（0.2.7）
 
 **B&W = 小棒（B棒）× 灰狼（Wolf）** 合作的 DeepSeek Harness 模型路由插件：把任务拆成分段计划、按段挑模型、同一会话内切模型而不丢上下文；成本要么给出依据、要么明示不可用，绝不编数。
 

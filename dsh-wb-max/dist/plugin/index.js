@@ -1,7 +1,8 @@
 // dsh-wb-max host half: proxy gateway plan/annotation/models + DSH session switch.
 import { readFileSync } from 'node:fs';
 
-export const inject = ['webServer'];
+// [0.2.7] connection = DSH 连接信任闸；handler 进门先验票（市场维护者 #17621 要求）。
+export const inject = ['webServer', 'connection'];
 const GATEWAY_BASE = (process.env.WB_GATEWAY_BASE || 'http://127.0.0.1:18790').replace(/\/+$/, '');
 // 公开件不内置任何部署路径/凭据文件名。鉴权只认显式注入的环境变量：
 //   WB_GATEWAY_API_KEY（直给）或 WB_GATEWAY_KEY_FILE（凭据 JSON 路径）。
@@ -99,11 +100,30 @@ async function doSwitch(ctx, body) {
 }
 
 export function apply(ctx) {
+    // DSH 连接信任闸（0.2.7 恢复）：未认证/未信任请求一律拒绝，fail-closed。
+    // 依据：市场维护者 PR #17621 要求；与 DSH 官方 dsh-host-open-in-app 同款语义。
+    const deny = (res, status) => {
+      res.statusCode = status;
+      res.end(JSON.stringify({ ok: false, error: 'untrusted request', status }));
+      return true;
+    };
+    const rejected = (req, res) => {
+      let connection;
+      try { connection = Reflect.get(ctx, 'connection'); } catch { connection = undefined; }
+      const reject = connection?.requestRejection;
+      if (typeof reject !== 'function') return deny(res, 403);
+      let rejection;
+      try { rejection = reject.call(connection, req); } catch { rejection = 403; }
+      if (rejection === undefined) return false;
+      return deny(res, typeof rejection === 'number' ? rejection : 403);
+    };
+
   const register = () => {
     ctx.webServer?.register({
       kind: 'prefix',
       path: '/wb-max',
       handler: async (req, res) => {
+        if (rejected(req, res)) return;
         const url = new URL(req.url || '/', 'http://127.0.0.1');
         const path = url.pathname.replace(/^\/wb-max/, '') || '/';
         const method = (req.method || 'GET').toUpperCase();

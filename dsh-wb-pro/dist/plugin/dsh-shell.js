@@ -17,7 +17,8 @@ export const PLUGIN_NAME = 'dsh-bw-router';
  * 4 has no "optional inject" — declaring a name a host lacks keeps the plugin
  * waiting forever. It is probed per call instead (see `resolveHostSession`).
  */
-export const inject = ['webServer'];
+// [0.2.7] connection = DSH 连接信任闸；路由 handler 进门先验票（市场维护者 #17621 要求）。
+export const inject = ['webServer', 'connection'];
 /** Reads a request body as JSON. An unparseable body is `{}`, never a throw. */
 export function readJsonBody(req) {
     return new Promise((resolve) => {
@@ -746,12 +747,31 @@ export function createRouter(ctx) {
  * the plans live in the closure, so two hosts never share a run.
  */
 export function apply(ctx) {
+      // DSH 连接信任闸（0.2.7 恢复）：未认证/未信任请求一律拒绝，fail-closed。
+      // 依据：市场维护者 PR #17621 要求；与 DSH 官方 dsh-host-open-in-app 同款语义。
+      const deny = (res, status) => {
+        res.statusCode = status;
+        res.end(JSON.stringify({ ok: false, error: 'untrusted request', status }));
+        return true;
+      };
+      const rejected = (req, res) => {
+        let connection;
+        try { connection = Reflect.get(ctx, 'connection'); } catch { connection = undefined; }
+        const reject = connection?.requestRejection;
+        if (typeof reject !== 'function') return deny(res, 403);
+        let rejection;
+        try { rejection = reject.call(connection, req); } catch { rejection = 403; }
+        if (rejection === undefined) return false;
+        return deny(res, typeof rejection === 'number' ? rejection : 403);
+      };
+
     const router = createRouter(ctx);
     const register = () => {
         ctx.webServer?.register({
             kind: 'prefix',
             path: '/router',
             handler: async (req, res) => {
+  if (rejected(req, res)) return;
                 const body = req.method?.toUpperCase() === 'POST' ? await readJsonBody(req) : undefined;
                 const answer = await router.handle({
                     method: req.method ?? 'GET',

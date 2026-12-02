@@ -94,6 +94,9 @@ function fakeHost(overrides: Partial<DshHostContext> = {}) {
       },
     },
     providers: [{ id: 'deepseek', name: 'DeepSeek', models: [{ id: 'flash' }, { id: 'reasoner' }] }],
+    // 0.2.7 起路由进门先过 DSH 连接信任闸；这里是「宿主已认证」的可信态。
+    // 拒绝路径由 test/trust-gate.test.ts 单独覆盖。
+    connection: { requestRejection: () => undefined },
     // No profile files: this fixture states every source it has, so the suite
     // never inherits the developer's (or the CI box's) real DSH install.
     profileCandidates: [],
@@ -103,9 +106,10 @@ function fakeHost(overrides: Partial<DshHostContext> = {}) {
 }
 
 describe('shell wiring', () => {
-  it('declares the plugin name and the webServer injection', () => {
+  it('declares the plugin name and the webServer + connection injection', () => {
     expect(PLUGIN_NAME).toBe('dsh-bw-router');
-    expect(inject).toEqual(['webServer']);
+    // 0.2.7：connection 是 DSH 连接信任闸服务，砍掉它 = 路由对任意网页开放（0.2.6 回归）。
+    expect(inject).toEqual(['webServer', 'connection']);
   });
 
   it('registers exactly one prefix route, torn down by effect()', () => {

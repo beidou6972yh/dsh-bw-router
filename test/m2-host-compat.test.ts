@@ -39,6 +39,8 @@ function hostWithThrowingService(name: string): DshHostContext {
   const ctx = {
     webServer: { register: (route: { path: string }) => sink.routes.push(route) },
     effect: (fn: () => void) => fn(),
+    // 0.2.7 起路由进门先过 DSH 连接信任闸；此夹具代表已认证宿主。
+    connection: { requestRejection: () => undefined },
   } as unknown as DshHostContext;
   Object.defineProperty(ctx, name, {
     configurable: true,
@@ -221,7 +223,8 @@ describe('a Cordis-like context that throws for unknown properties', () => {
 
   it('serves GET /router/state through the registered route', async () => {
     const sink = routeSink();
-    apply(cordisLikeContext({ webServer: sink.webServer }));
+    // inject 已声明 connection，真实 Cordis 宿主必然解析得到它；夹具照此提供。
+    apply(cordisLikeContext({ webServer: sink.webServer, connection: { requestRejection: () => undefined } }));
     const res = {
       status: 0,
       body: '',

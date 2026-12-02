@@ -44,7 +44,7 @@ node bin/wb-max.mjs exec --plan-id ... --stage-id s1 --model upstream/model --pr
 
 ## 安全
 
-- **本版（1.0.3.17）起只认显式凭据**：设置 `WB_GATEWAY_API_KEY`，或显式设置 `WB_GATEWAY_KEY_FILE` 指向凭据文件；不再自动读取任何默认路径。网关未启用鉴权时无需 key。
+- **本版（1.0.3.18）起只认显式凭据**：设置 `WB_GATEWAY_API_KEY`，或显式设置 `WB_GATEWAY_KEY_FILE` 指向凭据文件；不再自动读取任何默认路径。网关未启用鉴权时无需 key。
 - 远程/外部使用走公网入口 `https://gateway.example.com`（TLS），必须启用入口 API key（`config/api-keys.json` required=true）并遵守 per-key rpm；不要直连 127.0.0.1。
 - `wb_route_execute` 必须显式 `confirmed=true`；未确认会报错。
 - 网关价格为空时只记 token，不编价。

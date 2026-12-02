@@ -236,7 +236,7 @@
 id="wb驭档模型智能换挡系统网关-使用说明书零编码基础版">WB驭档·模型智能换挡系统网关
 · 使用说明书（零编码基础版）</h1>
 <blockquote>
-<p><strong>版本</strong>：1.0.3.17（2026-11-30）　<strong>展示名</strong>：WB驭档·模型智能换挡系统网关（英文可用
+<p><strong>版本</strong>：1.0.3.18（2026-12-02）　<strong>展示名</strong>：WB驭档·模型智能换挡系统网关（英文可用
 WB-GearPilot）
 <strong>读者</strong>：不会写代码，但会解压文件、会复制粘贴命令的人
 <strong>一句话</strong>：把「这次该用哪个模型、这一步要花多少钱」变成一次看得见、可确认、可复盘的流程——你点同意，它才花钱。
@@ -474,9 +474,9 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="
 <h3 id="第-1-步解包三件">4.2 第 1 步：解包三件</h3>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ~/wb-router</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.17.tar.gz</span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.17.tar.gz</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.17.tar.gz</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> gateway-1.0.3.18.tar.gz</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> plugins-1.0.3.18.tar.gz</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> skill-mcp-1.0.3.18.tar.gz</span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">ls</span></span></code></pre></div>
 <p><strong>你会看到</strong>（三件）：<code>gateway  plugins  skill-mcp</code>。其中
 <code>gateway/</code> 里有
@@ -496,7 +496,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-a</span> gateway/upstreams.json gateway/upstreams.json.bak   <span class="co"># 改前先备份；config/upstreams.json 不生效</span></span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> json.tool gateway/config/routing.json <span class="op">&gt;</span> /dev/null   <span class="co"># 无输出＝JSON 合法</span></span></code></pre></div>
 <blockquote>
-<p><strong>旧配置升级（R1，1.0.3.17 新增）</strong>：若你的
+<p><strong>旧配置升级（R1，1.0.3.18 新增）</strong>：若你的
 <code>config/</code> 来自 1.0.3.7
 时代，起服前先用迁移/预检脚本对齐契约：</p>
 <div class="sourceCode" id="cb4"><pre
@@ -526,7 +526,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="
 key（启用 <code>ROUTER_API_KEY</code> 后需要）。MCP 与 Skill
 <strong>只认显式注入</strong>：<code>WB_GATEWAY_API_KEY</code>，或指向凭据文件的
 <code>WB_GATEWAY_KEY_FILE</code>（形如 <code>{"token":"…"}</code>，权限
-600）。1.0.3.17
+600）。1.0.3.18
 起<strong>不再内置任何默认凭据路径</strong>，旧机器补一行环境变量即可；网关未启用鉴权时无需任何
 key。</p>
 </blockquote>
@@ -950,7 +950,7 @@ key），跟上游密钥是两套，别混。</p>
 <li><strong>一次只改一处</strong>：改完立刻验证，出问题好定位。</li>
 <li><strong>不要整份覆盖</strong>：升级时别用新包的
 <code>routing.json</code> 整体盖掉你调好的那份，要合并。</li>
-<li><strong>上线前核对模型名（R4，1.0.3.17 新增）</strong>：跑
+<li><strong>上线前核对模型名（R4，1.0.3.18 新增）</strong>：跑
 <code>python3 gateway/scripts/check-upstream-models.py</code>，它会拿你配置里声明的模型与上游
 <code>/models</code>
 当前返回的列表对一遍，列出「配置里写了、上游已经没有」的模型名——这类旧模型名只会在真实调用时暴露
@@ -1015,13 +1015,13 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href=
 <code>data: [DONE]</code>。</p>
 <h3 id="dsh-里点开就用两种插件">6.3 DSH 里点开就用（两种插件）</h3>
 <p><strong>装插件</strong>：解包
-<code>plugins-1.0.3.17.tar.gz</code>，得到 <code>dsh-wb-pro-0.2.7</code>
+<code>plugins-1.0.3.18.tar.gz</code>，得到 <code>dsh-wb-pro-0.2.7</code>
 与 <code>dsh-wb-max-0.2.7</code> 两个目录。把它们覆盖到你的 DSH
 插件目录（对应宿主版本的那份），刷新页面；涉及宿主侧文件的改动需重启一次
 DSH。</p>
 <blockquote>
-<p>插件公开下载：GitHub Release <code>v1.0.3.17</code> 资产
-<code>plugins-1.0.3.17.tar.gz</code>（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.17
+<p>插件公开下载：GitHub Release <code>v1.0.3.18</code> 资产
+<code>plugins-1.0.3.18.tar.gz</code>（https://github.com/beidou6972yh/dsh-bw-router/releases/tag/v1.0.3.18
 ）。</p>
 </blockquote>
 <p><strong>用起来（Max，走网关）</strong>：① 在 DSH
@@ -1755,7 +1755,7 @@ SSH 转发到本机端口，别把管理面暴露出去。</p>
 是变量名，不是密钥；<strong>密钥不进日志与账本</strong>，网关只在内存里用它，日志不打印请求体/响应体。</li>
 <li><strong>换人要换钥匙</strong>：人/设备离开就吊销并轮换客户端
 key，别只做口头交接。</li>
-<li><strong>网关自身凭据要显式（1.0.3.17 起）</strong>：MCP 与 Skill
+<li><strong>网关自身凭据要显式（1.0.3.18 起）</strong>：MCP 与 Skill
 只认显式 <code>WB_GATEWAY_API_KEY</code> 或
 <code>WB_GATEWAY_KEY_FILE</code>，不再隐式读取任何默认路径；凭据来源因此可审计、可解释。</li>
 </ol>
@@ -2073,8 +2073,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href=
 </tr>
 </tbody>
 </table>
-<h3 id="版本与变更摘要1.0.3.178-组能力各一句">11.5
-版本与变更摘要（1.0.3.17，8 组能力各一句）</h3>
+<h3 id="版本与变更摘要1.0.3.188-组能力各一句">11.5
+版本与变更摘要（1.0.3.18，8 组能力各一句）</h3>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -2166,8 +2166,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href=
 <tr class="odd">
 <td>插件公开下载渠道</td>
 <td><strong>GitHub Release</strong></td>
-<td><code>plugins-1.0.3.17.tar.gz</code> / Release
-<code>v1.0.3.17</code></td>
+<td><code>plugins-1.0.3.18.tar.gz</code> / Release
+<code>v1.0.3.18</code></td>
 </tr>
 <tr class="even">
 <td>公网接入方案</td>
@@ -2221,10 +2221,10 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href=
 <ul>
 <li>事实表：（内部编制资料，不随包）</li>
 <li>网关文档：<code>README.md</code>、<code>README.md</code>（网关代码树内）</li>
-<li>版本文档：<code>变更说明-1.0.3.17.md</code>、<code>开关开启与观察.md</code></li>
+<li>版本文档：<code>变更说明-1.0.3.18.md</code>、<code>开关开启与观察.md</code></li>
 <li>样例配置：<code>gateway/upstreams.json</code>、<code>gateway/config/routing.json</code>；字段另行核对
 <code>config/pricebook.json</code>、<code>config/api-keys.json</code></li>
-<li>其余细节以交付包内 <code>docs-1.0.3.17/</code> 与
+<li>其余细节以交付包内 <code>docs-1.0.3.18/</code> 与
 <code>README.md</code> 为准</li>
 </ul>
 <hr />

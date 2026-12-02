@@ -639,27 +639,18 @@ window.__ModuleLoader__.load({
         const slash = key.indexOf("/");
         const head = slash > 0 ? key.slice(0, slash) : "";
         const rest = slash > 0 ? key.slice(slash + 1) : "";
-        // 原生回落白名单：只由「网关已注册模型」动态推导（KNOWN_EXTRA），
-        // 另可由部署方用 localStorage "wb.nativeFallback.providers"（逗号分隔）补声明；
-        // 不写死任何匿名占位键——占位键对不上真实上游，写了只会多一次注定失败的往返。
-        const KNOWN = [...KNOWN_EXTRA];
-        try {
-          const extra = String(localStorage.getItem("wb.nativeFallback.providers") || "")
-            .split(",").map(function (v) { return v.trim(); }).filter(Boolean);
-          for (const p of extra) if (KNOWN.indexOf(p) < 0) KNOWN.push(p);
-        } catch (e) { /* 无 localStorage 时只用动态白名单 */ }
-        // 直连桥（网关不代理）同样不写死：部署方在 localStorage
-        // "wb.directBridge.providers" 里用逗号分隔声明；未配置＝不启用该捷径，
-        // 统一走「网关优先、失败退原生」，行为安全。
+        // 直连桥（网关不代理）不写死：部署方在 localStorage
+        // "wb.directBridge.providers" 里用逗号分隔声明；未配置＝不启用该捷径。
         let DIRECT_BRIDGE = [];
         try {
           DIRECT_BRIDGE = String(localStorage.getItem("wb.directBridge.providers") || "")
             .split(",").map(function (v) { return v.trim(); }).filter(Boolean);
         } catch (e) { /* 无 localStorage 时按未配置处理 */ }
         if (DIRECT_BRIDGE.indexOf(head) >= 0) return [{ provider: head, model: rest }];
-        const out = [{ provider: "wb-gateway", model: key }];
-        if (KNOWN.includes(head)) out.push({ provider: head, model: rest });
-        return out;
+        // 原生兜底**无条件**追加：第 1 条（网关）成功就不会走到第 2 条，
+        // 不增加成功路径开销；第 1 条失败时，任何 provider 都还有原生一条路。
+        // 不再依赖任何写死/动态白名单（对侧复核 P1：未进动态名单曾只剩网关一条路）。
+        return [{ provider: "wb-gateway", model: key }, { provider: head, model: rest }];
       }
       function dshTarget(rawKey) { return dshTargets(rawKey)[0]; }
 

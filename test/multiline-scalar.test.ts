@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 /**
- * The shape 维护方's live profile carries: an MCP entry whose `args` list has a
+ * The shape the maintainer's live profile carries: an MCP entry whose `args` list has a
  * value wrapped onto the next line (`- ApiKey` / `        <key>`), followed by
  * the real route block that states prices and windows.
  */
@@ -112,7 +112,7 @@ async function getModels(options: Record<string, unknown>): Promise<Record<strin
 const asMap = (value: YamlValue | undefined): Record<string, YamlValue> =>
   (value ?? {}) as Record<string, YamlValue>;
 
-describe('多行纯量：YAML 的折行续写不再让整份配置报废（维护方 line 732）', () => {
+describe('多行纯量：YAML 的折行续写不再让整份配置报废（line 732）', () => {
   it('parses a plain scalar wrapped onto the next line, folding it with a space', () => {
     const document = parseYamlLite(STRESS_PROFILE);
 

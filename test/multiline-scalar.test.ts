@@ -10,7 +10,7 @@ import {
 } from '../src/adapters/dsh-profile-config.js';
 
 /**
- * 对侧（灰狼）发布 blocker：**多行纯量让整份 profile 配置报废**。
+ * 对侧（维护方）发布 blocker：**多行纯量让整份 profile 配置报废**。
  *
  * 2026-11-15 03:5x 实测原文：「`/router/models` 报 `sources.config=0`，`skipped`
  * 首条是 `profiles/web/cordis.patch.yml: unexpected indentation (line 732)`——
@@ -38,7 +38,7 @@ afterEach(() => {
 });
 
 /**
- * The shape 灰狼's live profile carries: an MCP entry whose `args` list has a
+ * The shape the maintainer's live profile carries: an MCP entry whose `args` list has a
  * value wrapped onto the next line (`- ApiKey` / `        <key>`), followed by
  * the real route block that states prices and windows.
  */
@@ -112,7 +112,7 @@ async function getModels(options: Record<string, unknown>): Promise<Record<strin
 const asMap = (value: YamlValue | undefined): Record<string, YamlValue> =>
   (value ?? {}) as Record<string, YamlValue>;
 
-describe('多行纯量：YAML 的折行续写不再让整份配置报废（灰狼 line 732）', () => {
+describe('多行纯量：YAML 的折行续写不再让整份配置报废（line 732）', () => {
   it('parses a plain scalar wrapped onto the next line, folding it with a space', () => {
     const document = parseYamlLite(STRESS_PROFILE);
 

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 /**
- * 安装脚本的升级/幂等回归（灰狼机器的真实故障形态）。
+ * 安装脚本的升级/幂等回归（测试机的真实故障形态）。
  *
  * 旧版脚本无条件 `append_entry`，所以「已装旧版 → 升到新版」会把
  * `- id: dsh-bw-router` 再追加一遍，patch 里出现两个同名 insert。

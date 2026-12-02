@@ -53,7 +53,7 @@ describe('buildStages', () => {
   });
 
   it('keeps the label the user wrote when it maps to a preset alias', () => {
-    // 灰狼 2026-10-26 真机实测：四段里"复核"在卡片上显示成 review，其他段正常。
+    // 2026-10-26 真机实测：四段里"复核"在卡片上显示成 review，其他段正常。
     // 段名归用户，预设只决定能力/预算；别名命中不等于改名。
     const stages = buildStages({
       taskId: 't1',

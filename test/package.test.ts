@@ -57,7 +57,7 @@ describe('package entry points exist in source', () => {
   it('points ./client at the browser bundle, with a string default the loader can resolve', () => {
     // `@org/dsh-client-modules` resolves `exports["./client"]` and only
     // accepts "a string or an object with a string default". The old shape
-    // (`{ types, import }`) made the loader skip the plugin entirely — 灰狼 DEF-3.
+    // (`{ types, import }`) made the loader skip the plugin entirely — DEF-3.
     const raw: unknown = pkg.exports['./client'];
     // The loader's own rule, asserted as written: a string, or an object whose
     // `default` is a string. Nothing else is accepted, so nothing else is stored.

@@ -15,7 +15,7 @@ import { discoverHostModels, resolvedLimits } from '../src/adapters/dsh-host-mod
 import { declaredDocumentPath } from '../src/plugin/dsh-shell.js';
 
 /**
- * 灰狼 DEF-1 回归：**模型来源**。
+ * DEF-1 回归：**模型来源**。
  *
  * 报告原文要点："它只识别宿主注入的模型清单和三个配置文件，而我们的真实模型
  * 清单在本机配置里；因此扫描不到模型，模型数就是 0"。

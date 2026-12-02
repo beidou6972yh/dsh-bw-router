@@ -4,7 +4,7 @@ import { ROUTER_PREFIX, type RouterDeps } from '../src/plugin/endpoints.js';
 import { createHostCompaction, resolveAgent } from '../src/plugin/compaction-bridge.js';
 
 /**
- * 灰狼 DEF-2 回归：**压缩接口不匹配**。
+ * DEF-2 回归：**压缩接口不匹配**。
  *
  * 报告原文要点："本版宿主提供的是 `compaction`，它要的是 `compact`，所以上下文
  * 达到八成时只会安全拒绝"。

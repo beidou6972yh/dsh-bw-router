@@ -4,7 +4,7 @@ import { ROUTER_PREFIX } from '../src/plugin/endpoints.js';
 import { makeModel } from './fixtures/models.js';
 
 /**
- * 灰狼 DEF-4 回归：**计划接口的阶段列表**。
+ * DEF-4 回归：**计划接口的阶段列表**。
  *
  * 报告原文要点："计划接口返回的阶段列表是空的，只有卡片行，因此换模型也改不了"。
  *

@@ -12,7 +12,7 @@ import {
 import type { PlanCard, RouterState } from '../src/core/card.js';
 
 /**
- * 灰狼 DEF-3 回归：**客户端半**。
+ * DEF-3 回归：**客户端半**。
  *
  * 报告原文要点："它的导出写法让加载器直接跳过；而且客户端只有文案函数，没有注册
  * React 组件——现在即使挂上去，也没有内容可以渲染"。
@@ -132,7 +132,7 @@ describe('DEF-3: the client half has the shape the loader reads', () => {
     expect(inject).toEqual(['slots']);
     expect(typeof apply).toBe('function');
 
-    // 生成计划触发 (blocker B, 灰狼 2026-11-15) added a third entry *in front*:
+    // 生成计划触发 (blocker B, 2026-11-15) added a third entry *in front*:
     // the button that POSTs /router/plan. The two entries package.json used to
     // *declare* keep their ids AND their orders (60/61) — a host that already
     // renders the card above the bar must not see them move.

@@ -11,7 +11,7 @@ import { PluginHost } from '../src/plugin/index.js';
  * 铁律 5, honest-degradation form — the real-host hard block.
  *
  * Measured on this machine's real profile (`profiles/web/cordis.patch.yml`) and
- * on 灰狼's host: provider config states **no** `inputPerMTok`/`outputPerMTok`
+ * on the maintainer's host: provider config states **no** `inputPerMTok`/`outputPerMTok`
  * (real billing lives in LiteLLM), so `guardSwitch`'s old default
  * `requireKnownPricing ?? true` refused every stage:
  *

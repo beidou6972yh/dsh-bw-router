@@ -25,6 +25,8 @@ const opt = (name) => {
 };
 const CAND = opt('candidate');
 const PREV = opt('previous');
+const ALLOW_FILE = opt('allowlist');
+const ALLOW = ALLOW_FILE ? new Set(readFileSync(ALLOW_FILE, 'utf8').split('\n').map((l) => l.trim()).filter(Boolean)) : null;
 if (!CAND || !PREV) {
   console.error('用法: node scripts/verify-release-candidate.mjs --candidate <dir> --previous <dir>');
   process.exit(2);
@@ -88,7 +90,7 @@ for (const pkg of PKGS) {
   const added = candFiles.filter((f) => !prevFiles.includes(f));
   const removed = prevFiles.filter((f) => !candFiles.includes(f));
   const changed = candFiles.filter((f) => prevFiles.includes(f) && sha(join(prevDir, f)) !== sha(join(candDir, f)));
-  const unexpected = [...added, ...removed, ...changed].filter((f) => !pkg.allowed.includes(f));
+  const unexpected = [...added, ...removed, ...changed].filter((f) => ALLOW ? !ALLOW.has(`${pkg.key}:${f}`) : !pkg.allowed.includes(f));
   if (unexpected.length) fail(`${pkg.key} 变更面`, `未声明变更: ${unexpected.join(', ')}`);
   else pass(`${pkg.key} 变更面`, `changed=[${changed.join(',')}] added=[${added.join(',')}] removed=[${removed.join(',')}]`);
 }

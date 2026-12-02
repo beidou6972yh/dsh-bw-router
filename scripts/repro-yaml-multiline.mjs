@@ -1,5 +1,5 @@
 /**
- * A/B 复现脚本：多行纯量（plain scalar 折行）→ config=0（灰狼 2026-11-15 line 732）
+ * A/B 复现脚本：多行纯量（plain scalar 折行）→ config=0（2026-11-15 line 732）
  *
  * 用法（`adapters` 目录 = 某个构建产物里的 adapters/，含 yaml-lite.js + dsh-profile-config.js）：
  *   # 修复前：基线提交 1ff55a3 的构建产物（dist/adapters）

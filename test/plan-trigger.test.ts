@@ -22,7 +22,7 @@ import type { FetchLike } from '../src/plugin/client.js';
 import { allModels } from './fixtures/models.js';
 
 /**
- * Blocker B（灰狼 2026-11-15）：**客户端内能不能直接发起计划**。
+ * Blocker B（2026-11-15）：**客户端内能不能直接发起计划**。
  *
  * 报告原文要点："客户端只有计划卡+状态栏，没有『生成计划』按钮；计划必须我方调
  * POST /router/plan 发起。" 于是这个文件回答四个问题，每个都打真实代码：

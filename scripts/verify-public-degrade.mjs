@@ -136,15 +136,19 @@ writeFileSync(join(A, 'config', 'wb-model-prices.json'), JSON.stringify({ prices
 await m.priceOverrides();
 process.env.DSH_HOME = B;
 const switched = await m.priceOverrides();
-console.log(JSON.stringify({ cold: Object.keys(cold).length, loaded: Object.keys(loaded).length, deleted: Object.keys(deleted).length, switched: Object.keys(switched).length }));
+process.env.DSH_HOME = A;
+const back = await m.priceOverrides();
+console.log(JSON.stringify({ cold: Object.keys(cold).length, loaded: Object.keys(loaded).length, deleted: Object.keys(deleted).length, switched: Object.keys(switched).length, back: Object.keys(back).length }));
 rmSync(A, { recursive: true, force: true });
 rmSync(B, { recursive: true, force: true });
 `;
   const r = runNode(src, envWithout('DSH_HOME'));
   const parsed = lastJson(r.stdout);
   const ok = r.status === 0 && parsed
-    && parsed.cold === 0 && parsed.loaded === 1 && parsed.deleted === 0 && parsed.switched === 0;
-  record('D 价格覆盖缓存三边界（缺文件/删文件/换根）', ok, (r.stdout || r.stderr || '').trim().slice(0, 240));
+    && parsed.cold === 0 && parsed.loaded === 1 && parsed.deleted === 0
+    && parsed.switched === 0 && parsed.back === 1;
+  console.log('[D] counts=' + JSON.stringify(parsed));
+  record('D 价格覆盖缓存四边界（缺文件/删文件/换根/换回）', ok, (r.stdout || r.stderr || '').trim().slice(0, 240));
 }
 
 for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.ok ? '' : '  ← ' + r.detail}`);

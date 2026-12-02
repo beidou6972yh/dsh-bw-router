@@ -3138,7 +3138,7 @@ def hint_outcome(chosen: str | None, hctx: dict | None) -> tuple[int | None, str
 
 
 def hint_applied(hctx: dict | None) -> int:
-    """账本 applied 列（跨侧口径 2026-11-12，与灰狼逐字对齐）：hint 实际生效并改写了
+    """账本 applied 列（跨侧口径 2026-11-12，与维护方逐字对齐）：hint 实际生效并改写了
     本次选档 → 1，否则 0。判定＝灰度档为 execute 且 hctx["executed"] 为真（即
     decision.candidates 被采用）；record 灰度恒 0（只观测不执行）。
 

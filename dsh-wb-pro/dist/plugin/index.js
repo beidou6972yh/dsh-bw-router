@@ -530,7 +530,7 @@ export class PluginHost {
      * The price rule comes from the plan's pricing stance, not from the guard's
      * own default: on a host that prices nothing the guard is relaxed **here** and
      * the card says the estimate is unavailable. On a mixed catalog it stays
-     * strict unless the plan opted in — `price-unknown` is unchanged (灰狼's
+     * strict unless the plan opted in — `price-unknown` is unchanged (维护方的
      * acceptance item quotes it).
      */
     stageVerdict(planId, stageId, modelKey) {
@@ -563,7 +563,7 @@ export class PluginHost {
         }
         // The stage is looked up in the plan's **full** stage list, not in the
         // assignments: a stage with no model yet is exactly the row the user needs
-        // to change (灰狼 DEF-4: "只有卡片行，因此换模型也改不了"). Answering
+        // to change (DEF-4: "只有卡片行，因此换模型也改不了"). Answering
         // `unknown-stage` there made the one repair the card offers unusable.
         const definitions = this.stageDefs.get(planId) ?? plan.stages.map((assignment) => assignment.stage);
         const stage = definitions.find((candidate) => candidate.id === stageId);
@@ -909,7 +909,7 @@ export class PluginHost {
         // consumes what `warm()` left, and throws when nothing was warmed — which
         // refuses rather than pretending the context got smaller.
         //
-        // 灰狼 DEF-2: a host compaction that *failed* (no safe range, no token
+        // DEF-2: a host compaction that *failed* (no safe range, no token
         // meter, provider error) must end in this same safe refusal. It used to
         // escape as an exception and turn the whole switch into a 500 — the host's
         // "I cannot shrink this" is an answer, not a crash.

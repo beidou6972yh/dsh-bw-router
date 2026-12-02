@@ -142,7 +142,7 @@ async function callTool(name, args = {}) {
             ? 'stage_id 不在该计划里：请先用 plan 返回的 stages[].stage_id。'
             : annCode === 'model_mismatch'
               ? '本次模型与计划该阶段不符：若要降级请按计划模型重试，或重新 plan 选对模型。'
-              : '标注未写入（不影响本次结果）；把上面的 code 报给灰狼排查。',
+              : '标注未写入（不影响本次结果）；把上面的 code 报给维护方排查。',
     };
     const payload = { ok: true, model, content: text, usage,
       annotation: { status: ann.status, ok: ann.ok, learned: ann.data?.learned || null },

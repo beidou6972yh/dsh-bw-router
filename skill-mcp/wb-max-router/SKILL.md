@@ -64,7 +64,7 @@ $NODE $CLI exec --plan-id <id> --stage-id s1 --model <计划 model.key> --prompt
 - **可达性（2026-11-18 已开放）**：
   - 本机：`http://127.0.0.1:18790`（只回环，仅本机进程用）；
   - **外部（零刻/云主机/他人）**：`https://gateway.example.com`（公网 443 + TLS；只放行 `/health` 与 `/v1/*`）；
-  - 外部必须带 `Authorization: Bearer <key>`；key 由灰狼签发（scopes=plan,chat，per-key rpm 默认 60）；**不要**再让外部直连 127.0.0.1 或自行开隧道。
+  - 外部必须带 `Authorization: Bearer <key>`；key 由维护方签发（scopes=plan,chat，per-key rpm 默认 60）；**不要**再让外部直连 127.0.0.1 或自行开隧道。
 
 ### 凭据来源与优先级（Q3-7，2026-11-18 补）
 
@@ -76,7 +76,7 @@ $NODE $CLI exec --plan-id <id> --stage-id s1 --model <计划 model.key> --prompt
 
 - **冲突处置**：env 与文件同时存在且值不同 ⇒ **env 优先**，文件被忽略（不报错，但报错信息里注明 `source=env`）。同一台机器不要长期两份不同 token。
 - **1.0.3.17 起（R3 对齐）**：MCP/Skill **只认显式凭据**，不再自动读取任何默认路径（旧版包内 `config/wb-remote.json` 与 `~/.wb-router/wb-remote.json` 都不再隐式使用）。升级旧机器时补一行 `WB_GATEWAY_KEY_FILE=<原凭据文件路径>` 或 `WB_GATEWAY_API_KEY=<key>` 即可；网关未启用鉴权时无需任何 key。
-- **外部机器（零刻/云主机/他人）**：拿不到本机 `wb-remote.json` ⇒ 向灰狼申请**短期 key**（写明用途/期限），用 `WB_GATEWAY_API_KEY` 注入；不得把 key 写进仓库、聊天记录或截图。
+- **外部机器（零刻/云主机/他人）**：拿不到本机 `wb-remote.json` ⇒ 向维护方申请**短期 key**（写明用途/期限），用 `WB_GATEWAY_API_KEY` 注入；不得把 key 写进仓库、聊天记录或截图。
 - **验证三条**（照抄可跑）：
   ```bash
   NODE="$(command -v node)"; CLI="${WB_MAX_CLI:-$(ls ./skill-mcp/wb-max-mcp/bin/wb-max.mjs ./wb-max-mcp/bin/wb-max.mjs "${DSH_HOME:-/nonexistent}/tools/wb-max-mcp/bin/wb-max.mjs" "$SKILL_DIR/../wb-max-mcp/bin/wb-max.mjs" 2>/dev/null | head -1)}"; [ -f "$CLI" ] || { echo "找不到 wb-max.mjs，请设 WB_MAX_CLI 指向实际路径"; exit 2; }
@@ -89,7 +89,7 @@ $NODE $CLI exec --plan-id <id> --stage-id s1 --model <计划 model.key> --prompt
 
 ```bash
 export WB_GATEWAY_URL='https://gateway.example.com'
-export WB_GATEWAY_API_KEY='<向灰狼申请；勿入仓库/聊天>'
+export WB_GATEWAY_API_KEY='<向维护方申请；勿入仓库/聊天>'
 NODE="$(command -v node)"; CLI="${WB_MAX_CLI:-$(ls ./skill-mcp/wb-max-mcp/bin/wb-max.mjs ./wb-max-mcp/bin/wb-max.mjs "${DSH_HOME:-/nonexistent}/tools/wb-max-mcp/bin/wb-max.mjs" "$SKILL_DIR/../wb-max-mcp/bin/wb-max.mjs" 2>/dev/null | head -1)}"; [ -f "$CLI" ] || { echo "找不到 wb-max.mjs，请设 WB_MAX_CLI 指向实际路径"; exit 2; }
 $NODE $CLI doctor     # exit 0 可达 / 2 不可达
 ```

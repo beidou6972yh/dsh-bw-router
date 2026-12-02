@@ -360,7 +360,7 @@ export declare class PluginHost {
      * The price rule comes from the plan's pricing stance, not from the guard's
      * own default: on a host that prices nothing the guard is relaxed **here** and
      * the card says the estimate is unavailable. On a mixed catalog it stays
-     * strict unless the plan opted in — `price-unknown` is unchanged (灰狼's
+     * strict unless the plan opted in — `price-unknown` is unchanged (维护方的
      * acceptance item quotes it).
      */
     stageVerdict(planId: string, stageId: string, modelKey: string): GuardResult;

@@ -29,7 +29,7 @@ import type { RouterState } from '../core/card.js';
  *  - **no money on the client**: every figure printed here was computed by the
  *    host and arrives inside `card`/`state`; this half only arranges strings.
  *
- * 生成计划触发 (blocker B, 灰狼 2026-11-15): the dock had a card and a status bar
+ * 生成计划触发 (blocker B, 2026-11-15): the dock had a card and a status bar
  * but **no way to start a plan** — `requestPlan` existed and nobody called it, so
  * the only way to get a card was to `curl` the endpoint. Three additions, and
  * nothing else:

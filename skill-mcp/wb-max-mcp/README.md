@@ -30,7 +30,7 @@ WB-GearPilot 换挡决策器的 MCP stdio server + CLI（无第三方依赖，No
 ## 外部接入（可选）
 
 - 基址：`https://gateway.example.com`（只放行 `/health` 与 `/v1/*`）
-- 鉴权：`Authorization: Bearer <key>`（向灰狼申请；per-key rpm 默认 60）
+- 鉴权：`Authorization: Bearer <key>`（向维护方申请；per-key rpm 默认 60）
 - 自检：`node bin/wb-max.mjs doctor`（打印 base/key 来源/可达性，不打印 token；exit 0/2）
 - 完整说明：`gateway/README.md`
 

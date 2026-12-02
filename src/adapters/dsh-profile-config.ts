@@ -145,7 +145,7 @@ export async function readProfileConfigFiles(candidates: readonly string[]): Pro
  *
  * The standing rule for a bad config is「坏配置 = 暂无模型」, but a bare
  * `unexpected indentation (line 732)` let a real defect read as "this host has
- * no prices" for days (灰狼 2026-11-15: `sources.config=0`). The consequence
+ * no prices" for days (2026-11-15: `sources.config=0`). The consequence
  * belongs in the same sentence as the cause: `config=0` means **not read**, and
  * "not configured" is a different claim about the host.
  */

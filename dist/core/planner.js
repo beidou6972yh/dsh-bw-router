@@ -122,7 +122,7 @@ export function buildStages(input) {
         return {
             preset: presetKey ? PRESETS[presetKey] : fallbackPreset(name),
             // The card speaks the user's words: a stage the user called "复核" must
-            // not turn into the preset key "review" on screen (灰狼 2026-10-26 实测：
+            // not turn into the preset key "review" on screen (2026-10-26 实测：
             // 四段里只有"复核"显示成 review，因为别名命中了预设)。The preset still
             // owns capability/goal/budget; it no longer owns the visible label.
             displayName: rawName.trim() || name,

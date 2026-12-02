@@ -42,7 +42,7 @@ export class DshModelAdapter {
         return typeof this.sessionId === 'function' ? this.sessionId() : this.sessionId;
     }
     current(sessionId) {
-        // 早期灰狼：网关候选优先（selectTargets）会让会话实际落在 `wb-gateway/<原生键>`，
+        // 早期实测：网关候选优先（selectTargets）会让会话实际落在 `wb-gateway/<原生键>`，
         // 而计划/台账用的是原生键 `provider/model` ⇒ 原样比较永远不相等，每次切段都被判
         // 「unverified」（用户遇到的「第 1 段模型切换失败…请再点一次」）。
         // 这里统一读成**注册键空间**：剥掉一层 `wb-gateway/` 前缀。

@@ -277,7 +277,7 @@ async function postPlan(body: unknown, deps: RouterDeps): Promise<RouterResponse
   // so); on a mixed catalog it is the only way past `price-unknown`.
   const allowUnknownPricing = optionalBoolean(payload, 'allowUnknownPricing');
 
-  // 空清单 (blocker B, 灰狼 2026-11-15): "the user gave no stages" is a normal
+  // 空清单 (blocker B, 2026-11-15): "the user gave no stages" is a normal
   // request, not a programming error. `buildStages()` treats an empty list as a
   // contract violation (and keeps doing so — the planner's contract is not what
   // this fix is allowed to change); the HTTP boundary answers it with a 200 and a

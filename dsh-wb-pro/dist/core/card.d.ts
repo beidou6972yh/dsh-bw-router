@@ -74,7 +74,7 @@ export interface PlanCard {
      * form). Present on every card; the money line is only a number when
      * `requireKnownPricing` is true **and** every row has a price.
      *
-     * 灰狼真机硬阻断: a host whose provider config states no prices used to make
+     * 真机硬阻断: a host whose provider config states no prices used to make
      * every plan unstartable. The card now says out loud that the estimate is
      * unavailable and the tokens are still booked — silence there would let a
      * reader take "price unknown" for "free".

@@ -49,8 +49,13 @@ dsh plugin --profile web add 'github:beidou6972yh/dsh-bw-router#v0.2.0'
 | POST | `/router/stage/finish` | 段末记账 |
 | GET | `/router/wizard`、`/router/context`、`/router/reconcile` | 只读辅助视图 |
 
+> **0.2.7 起这些路由有 DSH 连接信任闸**：浏览器里的页面调用会自动带上登录 cookie；脚本 / curl 直连需要先取得 DSH 会话，或显式带凭据，否则一律 401/403。
+
 ```sh
-curl -s -X POST http://127.0.0.1:3080/router/plan \
+# 先换取浏览器 cookie（token 见 `dsh web` 启动时打印的 URL，或宿主日志中的 `token=`）
+curl -sL -c /tmp/dsh.jar -b /tmp/dsh.jar "http://127.0.0.1:3080/?token=<TOKEN>"
+
+curl -s -b /tmp/dsh.jar -X POST http://127.0.0.1:3080/router/plan \
   -H 'content-type: application/json' \
   -d '{"taskId":"demo-1","stageNames":["分析","实现","验收"],"estimatedInputTokens":5000}'
 ```

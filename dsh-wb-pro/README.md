@@ -66,6 +66,11 @@ curl -s -b /tmp/dsh.jar -X POST http://127.0.0.1:3080/router/plan \
 - 客户端平台：`web`。
 - 不接管宿主默认模型与搜索路由；插件禁用/卸载后无残留配置。
 
+## 可选配置
+
+- `WB_DIRECT_BRIDGE_PROVIDERS`：宿主「直连桥」provider 列表（网关不代理、只有原生一种写法的上游），逗号分隔。**未设置＝不启用该捷径**，统一走「网关优先、失败退原生」的通用路径；设置后这些 provider 只给原生候选，少一次注定失败的往返。示例：`provider-one,provider-two`。
+- `DSH_HOME`：部署根；未设置时按 DSH 官方默认 home（`~/.dsh`）解析。可选的价格覆盖文件是 `$DSH_HOME/config/wb-model-prices.json`，文件不存在即视为「无覆盖」，插件正常加载。
+
 ## Known limitations（v0.2.0）
 
 1. **价格**：宿主未配价时 `pricing=host-unpriced`，只记 token 不显示预估；这是明示行为，不是错误。

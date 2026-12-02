@@ -1,5 +1,7 @@
 import { readDshConfig } from '../adapters/dsh-config.js';
 import { readFile } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { discoverHostModels } from '../adapters/dsh-host-models.js';
 import { defaultProfileCandidates, isLegacyCandidate, readProfileConfigFiles, } from '../adapters/dsh-profile-config.js';
 import { DshModelAdapter, createGlobalDefaultGuard } from '../adapters/dsh-model.js';
@@ -507,17 +509,21 @@ export function declaredDocumentPath(declared) {
     return typeof declared === 'string' && declared.trim() !== '' ? declared : undefined;
 }
 /** Discovery is read-only and never fatal: a broken config is "no models yet". */
-// 1.0.3.15：不再内置任何部署路径；DSH_HOME 缺失即显式报错，不留生产路径兜底
-const _dshHome = process.env.DSH_HOME;
-if (!_dshHome) throw new Error('DSH_HOME is required (set it to your deployment root)');
-const PRICE_FILE = `${_dshHome}/config/wb-model-prices.json`;
-let _priceCache = { mtime: -1, map: {} };
+// 不内置任何部署路径：DSH_HOME 显式优先，缺省用 DSH 官方默认 home（~/.dsh），
+// 与 adapters/dsh-config.js 同口径。价格覆盖文件是可选项——读不到就是「没有覆盖」，
+// 绝不在导入期抛错：标准安装通常不导出 DSH_HOME，模块级 throw 会让整个插件装不上。
+function priceFilePath() {
+    const home = process.env.DSH_HOME || join(homedir(), '.dsh');
+    return join(home, 'config', 'wb-model-prices.json');
+}
+let _priceCache = { file: '', mtime: -1, map: {} };
 async function priceOverrides() {
+    const file = priceFilePath();
     try {
-        const mtime = (await import('node:fs')).statSync(PRICE_FILE).mtimeMs;
-        if (mtime !== _priceCache.mtime) {
-            const doc = JSON.parse(await readFile(PRICE_FILE, 'utf8'));
-            _priceCache = { mtime, map: doc.prices || {} };
+        const mtime = (await import('node:fs')).statSync(file).mtimeMs;
+        if (file !== _priceCache.file || mtime !== _priceCache.mtime) {
+            const doc = JSON.parse(await readFile(file, 'utf8'));
+            _priceCache = { file, mtime, map: doc.prices || {} };
         }
     } catch { /* missing file = no overrides */ }
     return _priceCache.map;

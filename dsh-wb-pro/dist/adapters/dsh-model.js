@@ -181,8 +181,15 @@ export function splitModelKey(modelKey) {
 /**
  * Providers that are DSH 直连桥：网关不代理它们，只有原生一种写法。
  * 给它们加网关候选只会多一次注定失败的往返。
+ *
+ * 不在代码里写死具体键（公开件不夹带部署实况，也不该让占位键替真实上游做判断）：
+ * 由部署方按宿主 provider 配置，用 WB_DIRECT_BRIDGE_PROVIDERS 逗号分隔声明。
+ * 未配置＝不启用该捷径，走「网关优先、失败退原生」的通用路径（安全且可诊断）。
  */
-const DIRECT_BRIDGE_PROVIDERS = ['provider_i', 'provider_h'];
+const DIRECT_BRIDGE_PROVIDERS = String(process.env.WB_DIRECT_BRIDGE_PROVIDERS || '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
 /**
  * Ordered (provider, model) candidates for one registry key.
  *
@@ -201,7 +208,7 @@ const DIRECT_BRIDGE_PROVIDERS = ['provider_i', 'provider_h'];
  * 否则 `provider_h/*` 这类未列入白名单的候选只会走原生，绕过网关
  * （无链内回落/记账），正是本次要消灭的 anti-pattern。
  * 原生兜底保持既有语义：无条件追加在网关候选之后，只在网关失败时才用得上。
- * provider_i / provider_h 是 DSH 直连桥，网关不代理 ⇒ 只有原生一种候选。
+ * 直连桥（WB_DIRECT_BRIDGE_PROVIDERS 声明的 provider）网关不代理 ⇒ 只有原生一种候选。
  */
 export function selectTargets(modelKey) {
     const raw = String(modelKey ?? '');

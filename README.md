@@ -118,6 +118,12 @@ npm ci && npm test && npm run build
 - **入口边界**：`dsh-wb-pro` / `dsh-wb-max` 是 DSH 宿主插件（`engines.dsh`、`platform: web`，需 `dsh plugin add` 并重启 `dsh web`）；**网关、MCP、Skill 三个入口可脱离 DSH 独立运行**。
 - **MCP 凭据（1.0.3.16 起硬切）**：网关未启用鉴权时不需 key；启用 `ROUTER_API_KEY` 后，MCP/Skill **只认显式注入**——`WB_GATEWAY_API_KEY`，或指向凭据文件的 `WB_GATEWAY_KEY_FILE`（形如 `{"token":"…"}`，权限 600）。不再内置任何默认路径；旧机器补一行环境变量即可。
 
-## 八、许可
+## 八、安全与透明说明
+
+本插件按宿主插件的标准方式声明运行时能力（`cordis.patch.yml` 运行时补丁）；网关密钥仅从环境变量读取（`WB_GATEWAY_API_KEY` 或指向权限 600 凭据文件的 `WB_GATEWAY_KEY_FILE`），不写入代码、不落盘、不内置默认凭据路径；仓库 `scripts/` 下的 eval 仅用于不随发布包分发的开发校验工具，不进入运行时；网关默认只监听 `127.0.0.1`，不对公网暴露。
+
+第三方静态能力扫描可能据此给出较高能力面等级（如 C3）。该等级衡量的是能力面大小与透明度，不是安全结论或质量评分；以上设计均为实现功能与保护凭据所需，可自行核对源码与发布包清单。
+
+## 九、许可
 
 MIT © B&W

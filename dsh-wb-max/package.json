@@ -42,5 +42,20 @@
         "@org/dsh-client-ui-conversation"
       ]
     }
-  }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "model-router",
+    "gateway",
+    "cost-control"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/beidou6972yh/dsh-bw-router.git"
+  },
+  "bugs": {
+    "url": "https://github.com/beidou6972yh/dsh-bw-router/issues"
+  },
+  "homepage": "https://github.com/beidou6972yh/dsh-bw-router#readme"
 }

@@ -11,7 +11,7 @@
 
 ```sh
 mkdir -p ~/wb-router && cd ~/wb-router
-tar -xzf gateway-1.0.3.6.tar.gz
+tar -xzf gateway-1.0.3.18.tar.gz
 cd gateway
 ```
 
@@ -35,7 +35,7 @@ curl -s 'http://127.0.0.1:18790/v1/route/prices?model=model-usd-fast' | head -c 
 ## 四、回归
 
 ```sh
-bash run-tests.sh --clean --config-dir config   # 两段各 Ran 570 / OK（skip 1），canary 段按预期红
+bash run-tests.sh --clean --config-dir config   # 两段全绿（失败集合一致），canary 段按预期红
 ```
 
 ## 五、常见问题
@@ -44,4 +44,4 @@ bash run-tests.sh --clean --config-dir config   # 两段各 Ran 570 / OK（skip 
 - **端口冲突**：`ROUTER_PORT=18888 python3 main.py`，MCP/Skill 侧同步改 `WB_GATEWAY_URL`。
 - **Windows 首次启动报时区**：`pip install tzdata`。
 
-更多：仓库根 `README.md` 与 `release-notes-1.0.3.6/`。
+更多：仓库根 `README.md` 与 `release-notes-1.0.3.18/`。

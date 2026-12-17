@@ -1,10 +1,10 @@
-# B&W（棒&狼）· dsh-bw-router
+# dsh-wb-pro · WB Router for DeepSeek Harness
 
-**B&W = 维护方（B棒）× 维护方（Wolf）** 合作的 DeepSeek Harness 模型路由插件。
+DeepSeek Harness 的模型路由插件。
 
 把一件任务拆成分段计划、按每段需要挑模型，并在**同一个会话里**切模型而不丢上下文；成本要么给出依据、要么明示不可用，绝不编数。
 
-> 当前版本 **v0.2.0**：两个发布阻塞已修复——① 配置里的多行纯量不再让整份 profile 被跳过（`sources.config>0` 可复现）；② 客户端输入区新增「生成计划」触发，不必再手工调接口。
+> 当前版本 **v0.2.8**。
 
 ## 它能做什么
 
@@ -19,11 +19,8 @@
 需要 DeepSeek Harness `0.2.1-rc.2` 或同线版本，Node.js `>=20`。
 
 ```sh
-# npm 发布后
-dsh plugin --profile web add dsh-bw-router
-
-# 或直接从 GitHub 安装（tag 固定版本）
-dsh plugin --profile web add 'github:beidou6972yh/dsh-bw-router#v0.2.0'
+# 从 Release 资产安装（固定版本）
+dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/releases/download/v1.0.3.18/dsh-wb-pro-0.2.8.tgz'
 ```
 
 装完重启一次承载插件的宿主（`dsh web`）。包内 `cordis.patch.yml` 已声明 `dsh.bundle`，安装后会自动启用，无需手写 patch 行。
@@ -71,7 +68,7 @@ curl -s -b /tmp/dsh.jar -X POST http://127.0.0.1:3080/router/plan \
 - `WB_DIRECT_BRIDGE_PROVIDERS`：宿主「直连桥」provider 列表（网关不代理、只有原生一种写法的上游），逗号分隔。**未设置＝不启用该捷径**，统一走「网关优先、失败退原生」的通用路径；设置后这些 provider 只给原生候选，少一次注定失败的往返。示例：`provider-one,provider-two`。
 - `DSH_HOME`：部署根；未设置时按 DSH 官方默认 home（`~/.dsh`）解析。可选的价格覆盖文件是 `$DSH_HOME/config/wb-model-prices.json`，文件不存在即视为「无覆盖」，插件正常加载。
 
-## Known limitations（v0.2.0）
+## Known limitations（v0.2.8）
 
 1. **价格**：宿主未配价时 `pricing=host-unpriced`，只记 token 不显示预估；这是明示行为，不是错误。
 2. **配置读取**：多行纯量已支持；但若是结构上真正残缺的 YAML（多文档、复杂键、未闭合流式），插件仍按「该文件不可读」跳过——这是既定规则，不冒崩溃风险。
@@ -88,4 +85,4 @@ npm run verify:plan-trigger   # 客户端「生成计划」端到端自测
 
 ## 许可
 
-MIT © B&W（维护方 & 维护方）
+MIT © B&W

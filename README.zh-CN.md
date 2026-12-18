@@ -30,7 +30,6 @@ dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/rele
 
 装完后重启一次正在运行的 `dsh web` 宿主。包内声明了 `dsh.bundle`，重启后自动启用。
 
-> npm 发布暂未完成；目前请使用上面的 Release 包。
 
 ### 其他入口
 

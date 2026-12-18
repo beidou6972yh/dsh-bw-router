@@ -35,7 +35,6 @@ dsh plugin --profile web add 'https://github.com/beidou6972yh/dsh-bw-router/rele
 Then restart the running `dsh web` host once. The package declares `dsh.bundle`, so it is enabled
 after restart.
 
-> npm publication is pending; until then use the Release tarball above.
 
 ### Also available
 
